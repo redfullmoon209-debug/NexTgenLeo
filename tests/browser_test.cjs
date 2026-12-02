@@ -172,7 +172,7 @@ async function closeBag(page) {
       await clickGodot(page, [r[0] + r[2] / 2, r[1] + r[3] / 2]);
       await page.waitForFunction(() => window.leoMainRichNav?.open === false, null, {timeout:15000});
     }
-    await page.locator('canvas').click({position:{x:600,y:400}});
+    await page.locator('canvas').focus();
     await openBag(page);
     await page.waitForFunction(() => window.leoMainRichNav?.icons_visible === false, null, {timeout:10000});
     let d = await diagnostics(page);
@@ -239,6 +239,26 @@ async function closeBag(page) {
     try {
       await page.waitForFunction(p=>Math.hypot(window.leoDiagnostics.position[0]-p[0],window.leoDiagnostics.position[2]-p[2])>0.6,movementStart.position,{timeout:10000});
     } finally { await page.keyboard.up('d'); await page.keyboard.up('Shift'); }
+    await page.waitForTimeout(300);
+    const clickStart = await diagnostics(page);
+    const ground = clickStart.ground_points.find(p=>!clickStart.visible_targets.some(t=>Math.hypot(t.point[0]-p[0],t.point[1]-p[1])<70));
+    if(!ground) throw Error('No unobstructed ground point for PC click test');
+    await clickGodot(page,ground);
+    await page.waitForFunction(p=>Math.hypot(window.leoDiagnostics.position[0]-p[0],window.leoDiagnostics.position[2]-p[2])>0.3,clickStart.position,{timeout:10000});
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(()=>!window.leoDiagnostics.click_moving,null,{timeout:10000});
+    const yawStart = (await diagnostics(page)).yaw;
+    await page.mouse.move(700,400);
+    await page.mouse.down({button:'right'});
+    await page.mouse.move(770,400,{steps:5});
+    await page.mouse.up({button:'right'});
+    await page.waitForFunction(y=>Math.abs(window.leoDiagnostics.yaw-y)>0.1,yawStart,{timeout:10000});
+    if((await diagnostics(page)).click_moving) throw Error('Right mouse camera drag triggered walking');
+    await page.keyboard.press('Tab');
+    await page.waitForFunction(()=>window.leoDiagnostics.target>=0,null,{timeout:10000});
+    await page.keyboard.press('f');
+    await page.waitForFunction(()=>window.leoDiagnostics.attacking,null,{timeout:10000});
+    await page.keyboard.press('Escape');
     await page.mouse.move(700,400);
     await page.mouse.wheel(0,-300);
     await page.waitForFunction(z=>window.leoDiagnostics.camera_zoom < z,initialCamera,{timeout:15000});

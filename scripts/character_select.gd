@@ -23,6 +23,7 @@ var lab: Control
 var colors := {"Red":Color("d95757"),"Blue":Color("4a8df4"),"Purple":Color("ad77ed")}
 
 func _ready() -> void:
+	theme = LocaleUI.shared_theme
 	chosen_gender = GameState.gender if GameState.gender in ["Male","Female"] else "Male"
 	chosen_job = GameState.selected_job if not GameState.job_definition().is_empty() else "Red"
 	var background := ColorRect.new()

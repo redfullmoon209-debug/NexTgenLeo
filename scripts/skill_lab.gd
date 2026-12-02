@@ -23,6 +23,7 @@ var cooldown_left := 0.0
 var dirty := false
 var tint := {"Red":Color("d95757"),"Blue":Color("4a8df4"),"Purple":Color("ad77ed")}
 func _ready() -> void:
+	theme = LocaleUI.shared_theme
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
 	bg.color = Color("101b2a")

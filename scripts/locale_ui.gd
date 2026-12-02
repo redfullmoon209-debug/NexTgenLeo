@@ -1,7 +1,8 @@
 extends Node
 ## Shared language preference and native translations for every scene.
 signal changed
-const FONT = preload("res://assets/fonts/NotoSansThai.ttf")
+var font: Font
+var shared_theme: Theme
 var language := "th"
 var selector: Button
 var layer: CanvasLayer
@@ -9,6 +10,11 @@ var dictionaries: Dictionary = {}
 var timer := 0.0
 var templates: Dictionary = {}
 func _ready() -> void:
+	# Load after the editor has imported the font, never during project startup import.
+	font = load("res://assets/fonts/NotoSansThai.ttf")
+	shared_theme = Theme.new()
+	shared_theme.default_font = font
+	ThemeDB.get_default_theme().default_font = font
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui_locale.json"))
 	if parsed is Dictionary: dictionaries = parsed
 	for code in ["th","en"]:
@@ -29,7 +35,7 @@ func _create_selector() -> void:
 	selector = Button.new()
 	selector.name = "LanguageSelector"
 	selector.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	selector.add_theme_font_override("font",FONT)
+	selector.add_theme_font_override("font",font)
 	selector.add_theme_font_size_override("font_size",15)
 	selector.custom_minimum_size = Vector2(82,32)
 	selector.size = Vector2(82,32)
@@ -72,4 +78,4 @@ func _publish() -> void:
 	if not OS.has_feature("web") or not is_instance_valid(selector): return
 	var p := selector.get_global_rect().get_center()
 	var s := get_viewport().get_visible_rect().size
-	JavaScriptBridge.eval("window.leoLocale="+JSON.stringify({"language":language,"button":[p.x,p.y],"viewport":[s.x,s.y],"thai_font":FONT.has_char(0x0e01),"enter_label":tr("เข้าเกม"),"lab_label":tr("ห้องทดสอบสกิล")}),true)
+	JavaScriptBridge.eval("window.leoLocale="+JSON.stringify({"language":language,"button":[p.x,p.y],"viewport":[s.x,s.y],"thai_font":font != null and font.has_char(0x0e01),"enter_label":tr("เข้าเกม"),"lab_label":tr("ห้องทดสอบสกิล")}),true)

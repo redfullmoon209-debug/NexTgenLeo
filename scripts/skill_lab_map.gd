@@ -65,7 +65,7 @@ func _draw() -> void:
 		if i == selected: draw_arc(pos,11,0,TAU,32,Color.WHITE,2,true)
 		draw_rect(Rect2(pos+Vector2(-12,-17),Vector2(24,4)),Color("263747"))
 		draw_rect(Rect2(pos+Vector2(-12,-17),Vector2(24*float(hp[i])/1000.0,4)),Color("59c28b"))
-	draw_string(preload("res://assets/fonts/NotoSansThai.ttf"),Vector2(10,20),tr("ตาราง: 1 ม. · เป้าหมาย: %.1f ม.") % origin.distance_to(target),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color.WHITE)
+	draw_string(LocaleUI.font,Vector2(10,20),tr("ตาราง: 1 ม. · เป้าหมาย: %.1f ม.") % origin.distance_to(target),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color.WHITE)
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
 		_pick(event.position)

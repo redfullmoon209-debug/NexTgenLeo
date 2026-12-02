@@ -67,7 +67,7 @@ func _draw() -> void:
 		if not read_only:
 			draw_rect(Rect2(pos+Vector2(-12,-17),Vector2(24,4)),Color("263747"))
 			draw_rect(Rect2(pos+Vector2(-12,-17),Vector2(24*float(hp[i])/1000.0,4)),Color("59c28b"))
-	draw_string(LocaleUI.font,Vector2(10,20),tr("ตาราง: 1 ม. · เป้าหมาย: %.1f ม.") % origin.distance_to(target),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color.WHITE)
+	draw_string(LocaleUI.font,Vector2(10,20),tr("ตาราง: 1 ม. - เป้าหมาย: %.1f ม.") % origin.distance_to(target),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color.WHITE)
 func _gui_input(event: InputEvent) -> void:
 	if read_only: return
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:

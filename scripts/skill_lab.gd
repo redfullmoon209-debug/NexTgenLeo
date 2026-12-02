@@ -23,6 +23,9 @@ var cooldown_left := 0.0
 var dirty := false
 var read_only := true
 var details: Label
+var skill_tiles: Dictionary = {}
+var class_tiles: Dictionary = {}
+var type_tiles: Dictionary = {}
 var tint := {"Red":Color("d95757"),"Blue":Color("4a8df4"),"Purple":Color("ad77ed")}
 func _ready() -> void:
 	read_only = not (OS.has_feature("editor") and "--skill-lab" in OS.get_cmdline_user_args())
@@ -62,6 +65,7 @@ func _ready() -> void:
 	layout.add_child(left)
 	canvas = load("res://scripts/skill_lab_map.gd").new()
 	canvas.read_only = read_only
+	canvas.clip_contents = true
 	canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	canvas.custom_minimum_size = Vector2(220,180)
 	left.add_child(canvas)
@@ -84,6 +88,13 @@ func _ready() -> void:
 	controls = VBoxContainer.new()
 	controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(controls)
+	if read_only:
+		_build_skill_tiles()
+		resized.connect(_layout)
+		LocaleUI.changed.connect(_load_fields)
+		_layout()
+		_load_fields()
+		return
 	_label("สายอาชีพ")
 	job_select = _options(["แดง · 3 ม.","น้ำเงิน · 7 ม.","ม่วง · 12 ม."])
 	job_select.select(["Red","Blue","Purple"].find(job))
@@ -91,20 +102,11 @@ func _ready() -> void:
 	_label("ชนิดอาวุธ")
 	type_select = _options(["1 · โจมตีหมู่ (AoE)","2 · โจมตีเดี่ยว"])
 	type_select.item_selected.connect(func(i): mode=i+1; _load_fields())
-	_label("เลือกสกิลเพื่อดูรายละเอียด" if read_only else "สกิลโจมตี")
+	_label("สกิลโจมตี")
 	var skill_names: Array = []
-	for i in range(14 if read_only else 7): skill_names.append(str(i+1))
+	for i in range(7): skill_names.append(str(i+1))
 	skill_select = _options(skill_names)
 	skill_select.item_selected.connect(func(i): source=i; _load_fields())
-	if read_only:
-		details = _label("")
-		details.add_theme_font_size_override("font_size",17)
-		_label("หน้านี้ใช้ดูข้อมูลเท่านั้น ไม่สามารถแก้ไขค่าสกิลได้")
-		resized.connect(_layout)
-		LocaleUI.changed.connect(_load_fields)
-		_layout()
-		_load_fields()
-		return
 	_label("รูปทรง")
 	shape = _options(["วงกลม","พัด","เส้นตรง"])
 	shape.item_selected.connect(func(_i): _change())
@@ -123,6 +125,96 @@ func _ready() -> void:
 	LocaleUI.changed.connect(_load_fields)
 	_layout()
 	_load_fields()
+func _build_skill_tiles() -> void:
+	controls.add_theme_constant_override("separation",6)
+	_label("สายอาชีพ")
+	var class_row := GridContainer.new()
+	class_row.columns = 3
+	controls.add_child(class_row)
+	for id in ["Red","Blue","Purple"]:
+		var tile := _tile(class_row, _select_class.bind(id), 38)
+		class_tiles[id] = tile
+	_label("ชนิดอาวุธ")
+	var type_row := GridContainer.new()
+	type_row.columns = 2
+	controls.add_child(type_row)
+	for value in [1,2]:
+		type_tiles[value] = _tile(type_row,_select_type.bind(value),38)
+	for group in range(3):
+		var heading := _label(["สกิลโจมตี","สกิลเสริมพลัง","สกิลติดตัว"][group])
+		heading.add_theme_color_override("font_color",Color("bdcde2"))
+		heading.add_theme_font_size_override("font_size",16)
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation",6)
+		grid.add_theme_constant_override("v_separation",6)
+		controls.add_child(grid)
+		var starts := [0,7,10]
+		var ends := [7,10,14]
+		for i in range(starts[group],ends[group]):
+			skill_tiles[i] = _tile(grid,_select_skill.bind(i),42)
+	_label("หน้านี้ใช้ดูข้อมูลเท่านั้น ไม่สามารถแก้ไขค่าสกิลได้")
+	details = Label.new()
+	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details.add_theme_font_size_override("font_size",16)
+	left.add_child(details)
+
+func _tile(parent: Control, callback: Callable, height: float) -> Button:
+	var button := _button(parent,"",callback)
+	button.custom_minimum_size = Vector2(0,height)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.clip_text = true
+	button.toggle_mode = true
+	button.add_theme_font_size_override("font_size",15)
+	return button
+
+func _select_class(id: String) -> void:
+	job = id
+	source = 0
+	_load_fields()
+
+func _select_type(value: int) -> void:
+	mode = value
+	source = 0
+	_load_fields()
+
+func _select_skill(value: int) -> void:
+	source = value
+	_load_fields()
+
+func _tile_style(button: Button, selected: bool, color: Color) -> void:
+	button.set_pressed_no_signal(selected)
+	for state in ["normal","hover","pressed","hover_pressed"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = color.darkened(0.73) if selected else Color("233346")
+		if state == "hover": style.bg_color = style.bg_color.lightened(0.12)
+		style.border_color = color if selected else Color("43566b")
+		style.set_border_width_all(2 if selected else 1)
+		style.set_corner_radius_all(4)
+		style.content_margin_left = 7
+		style.content_margin_right = 7
+		button.add_theme_stylebox_override(state,style)
+
+func _refresh_tiles() -> void:
+	for id in class_tiles:
+		var definition := GameState.job_definition(id)
+		var button: Button = class_tiles[id]
+		button.text = tr(str(definition.name))
+		button.tooltip_text = "%s - %d m" % [button.text,int(definition.range)]
+		_tile_style(button,job == id,tint[id])
+	for value in type_tiles:
+		var button: Button = type_tiles[value]
+		button.text = tr("1 - โจมตีหมู่" if value==1 else "2 - โจมตีเดี่ยว")
+		_tile_style(button,mode==value,tint[job])
+	for i in skill_tiles:
+		var skill := GameState.lab_skill(job,mode,i,false)
+		var button: Button = skill_tiles[i]
+		var full_name := tr(str(skill.name))
+		var short_name := full_name.get_slice(" · ",1) if full_name.contains(" · ") else full_name
+		button.text = "%02d  %s" % [i+1,short_name]
+		button.tooltip_text = full_name.replace(" · "," - ")
+		_tile_style(button,i==source,tint[job])
+
 func _button(parent: Control, caption: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = caption
@@ -162,12 +254,14 @@ func _layout() -> void:
 func _load_fields() -> void:
 	loading = true
 	var skill := GameState.lab_skill(job,mode,source,not read_only)
-	for i in range(skill_select.item_count):
-		skill_select.set_item_text(i,"%d. %s" % [i+1,tr(str(GameState.lab_skill(job,mode,i,not read_only).name))])
 	if read_only:
+		_refresh_tiles()
 		loading = false
 		_show_read_only(skill)
+		call_deferred("_publish")
 		return
+	for i in range(skill_select.item_count):
+		skill_select.set_item_text(i,"%d. %s" % [i+1,tr(str(GameState.lab_skill(job,mode,i,not read_only).name))])
 	for k in sliders:
 		sliders[k].set_value_no_signal(float(skill.get(k,90 if k=="angle" else (1 if k=="hits" else 0))))
 	shape.select(maxi(0,["circle","cone","line"].find(skill.get("shape","circle"))))
@@ -248,7 +342,7 @@ func _show_read_only(skill: Dictionary) -> void:
 	for i in range(canvas.dummies.size()): canvas.dummies[i] += Vector2(reach*0.5,0)
 	canvas.target = canvas.dummies[0]
 	canvas.queue_redraw()
-	var lines := PackedStringArray([tr(str(skill.name)), ""])
+	var lines := PackedStringArray([tr(str(skill.name)).replace(" · "," - ")])
 	if attack:
 		lines.append(tr("ระยะสกิล: %.1f เมตร") % reach)
 		if mode == 1:
@@ -267,9 +361,18 @@ func _show_read_only(skill: Dictionary) -> void:
 	if not role.begins_with("passive_"):
 		lines.append(tr("พลังงานที่ใช้: %d") % int(skill.get("cost",0)))
 		lines.append(tr("เวลารอใช้ซ้ำ: %.1f วินาที") % float(skill.get("cooldown",0)))
-	details.text = "\n".join(lines)
+	details.text = "  |  ".join(lines)
 	_publish()
 func _publish() -> void:
 	if not OS.has_feature("web"): return
 	var b := back_button.get_global_rect().get_center()
-	JavaScriptBridge.eval("window.leoSkillLab="+JSON.stringify({"job":job,"mode":mode,"source":source,"skill":GameState.lab_skill(job,mode,source,not read_only),"read_only":read_only,"skill_count":skill_select.item_count,"editor_controls":sliders.size(),"back":[b.x,b.y],"viewport":[size.x,size.y]}),true)
+	var points: Dictionary = {}
+	for i in skill_tiles:
+		var pos: Vector2 = skill_tiles[i].get_global_rect().get_center()
+		points[str(i)] = [pos.x,pos.y]
+	var type_points: Dictionary = {}
+	for i in type_tiles:
+		var pos: Vector2 = type_tiles[i].get_global_rect().get_center()
+		type_points[str(i)] = [pos.x,pos.y]
+	JavaScriptBridge.eval("window.leoSkillLab="+JSON.stringify({"job":job,"mode":mode,"source":source,"skill":GameState.lab_skill(job,mode,source,not read_only),"read_only":read_only,"skill_count":skill_tiles.size() if read_only else skill_select.item_count,"editor_controls":sliders.size(),"skill_buttons":points,"type_buttons":type_points,"back":[b.x,b.y],"viewport":[size.x,size.y]}),true)
+

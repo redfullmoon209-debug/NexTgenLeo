@@ -61,6 +61,20 @@ async function selectCharacter(page,gender,job,touch=false) {
     await page.waitForFunction(()=>window.leoSkillLab?.skill,null,{timeout:15000});
     const lab=await page.evaluate(()=>window.leoSkillLab);
     if(lab.job!==job || lab.skill.range!==3 || !lab.read_only || lab.skill_count!==14 || lab.editor_controls!==0) throw Error('Public skill guide is not read-only or missing catalog');
+    await page.waitForFunction(()=>Object.keys(window.leoSkillLab.skill_buttons||{}).length===14 && window.leoSkillLab.skill_buttons['13'][1]>window.leoSkillLab.skill_buttons['0'][1]+20,null,{timeout:15000});
+    async function clickSkillGuide(key,id) {
+      const guide=await page.evaluate(()=>window.leoSkillLab);
+      const point=guide[key][id],v=page.viewportSize();
+      await page.mouse.click(point[0]*v.width/guide.viewport[0],point[1]*v.height/guide.viewport[1]);
+    }
+    await clickSkillGuide('skill_buttons','13');
+    await page.waitForFunction(()=>window.leoSkillLab.source===13,null,{timeout:10000});
+    await clickSkillGuide('skill_buttons','0');
+    await page.waitForFunction(()=>window.leoSkillLab.source===0,null,{timeout:10000});
+    await clickSkillGuide('type_buttons','2');
+    await page.waitForFunction(()=>window.leoSkillLab.mode===2&&window.leoSkillLab.skill.radius===0,null,{timeout:10000});
+    await clickSkillGuide('type_buttons','1');
+    await page.waitForFunction(()=>window.leoSkillLab.mode===1&&window.leoSkillLab.skill.radius>0,null,{timeout:10000});
     await page.screenshot({path:'build/leo-skill-lab.png'});
     const v=page.viewportSize();
     await page.mouse.click(lab.back[0]*v.width/lab.viewport[0],lab.back[1]*v.height/lab.viewport[1]);

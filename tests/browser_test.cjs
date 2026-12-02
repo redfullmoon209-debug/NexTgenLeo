@@ -44,6 +44,15 @@ async function selectCharacter(page,gender,job,touch=false) {
     if(touch) await page.touchscreen.tap(x,y);
     else await page.mouse.click(x,y);
   }
+  if(!touch) {
+    await page.waitForFunction(()=>window.leoLocale?.thai_font,null,{timeout:10000});
+    const loc=await page.evaluate(()=>window.leoLocale);
+    const v=page.viewportSize();
+    await page.mouse.click(loc.button[0]*v.width/loc.viewport[0],loc.button[1]*v.height/loc.viewport[1]);
+    await page.waitForFunction(()=>window.leoLocale.language==='en' && window.leoLocale.enter_label==='Enter Game',null,{timeout:10000});
+    await page.mouse.click(loc.button[0]*v.width/loc.viewport[0],loc.button[1]*v.height/loc.viewport[1]);
+    await page.waitForFunction(()=>window.leoLocale.language==='th' && window.leoLocale.enter_label==='เข้าเกม',null,{timeout:10000});
+  }
   await press('gender_buttons',gender);
   await press('job_buttons',job);
   await page.waitForFunction(([g,j])=>window.leoCharacterSelect.gender===g&&window.leoCharacterSelect.job===j,[gender,job],{timeout:10000});

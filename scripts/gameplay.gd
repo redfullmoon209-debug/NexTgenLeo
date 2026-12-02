@@ -2517,6 +2517,7 @@ func _set_shadows(enabled: bool) -> void:
 		if child is DirectionalLight3D: child.shadow_enabled = enabled
 
 func pointer_over_ui(point: Vector2) -> bool:
+	if LocaleUI.pointer_over_ui(point): return true
 	# Popup windows can extend beyond their parent panel; reserve pointer input until dismissed.
 	for chooser in gm_choosers.values():
 		if is_instance_valid(chooser) and chooser.get_popup().visible: return true

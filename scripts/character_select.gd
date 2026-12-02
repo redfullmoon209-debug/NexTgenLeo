@@ -31,7 +31,7 @@ func _ready() -> void:
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	heading = _label("N E X T G E N L E O", 28)
-	subtitle = _label("เลือกตัวละคร  /  CHARACTER SELECT", 17)
+	subtitle = _label("เลือกตัวละคร", 17)
 	for id in ["Male","Female"]:
 		var button := _button("ชาย" if id == "Male" else "หญิง",Color("879bb3"))
 		gender_buttons[id] = button
@@ -77,9 +77,10 @@ func _ready() -> void:
 	hint = _label("ลากตัวละครเพื่อหมุนดู 360°",14)
 	enter_button = _button("เข้าเกม",Color("c9ae72"))
 	enter_button.pressed.connect(_enter)
-	lab_button = _button("Skill Lab",Color("6ca5c8"))
+	lab_button = _button("ห้องทดสอบสกิล",Color("6ca5c8"))
 	lab_button.pressed.connect(_open_lab)
 	resized.connect(_layout)
+	LocaleUI.changed.connect(_refresh_language)
 	_refresh()
 	_layout()
 	_publish()
@@ -167,13 +168,19 @@ func _choose_job(id: String) -> void:
 	chosen_job = id
 	_refresh()
 
+func _refresh_language() -> void:
+	for job in GameState.balance.professions:
+		job_buttons[job.id].text = tr("%s  ·  %d ม.") % [tr(str(job.name)),job.range]
+	var job := GameState.job_definition(chosen_job)
+	selected_title.text = tr("%s  ·  %s") % [tr("ชาย" if chosen_gender == "Male" else "หญิง"),tr(str(job.name))]
+	selected_detail.text = tr("ระยะ %d เมตร  ·  อาวุธเริ่มต้นชนิด 1") % job.range
+	_publish()
+
 func _refresh() -> void:
 	for id in gender_buttons: gender_buttons[id].set_pressed_no_signal(id == chosen_gender)
 	for id in job_buttons: job_buttons[id].set_pressed_no_signal(id == chosen_job)
-	var job := GameState.job_definition(chosen_job)
-	selected_title.text = ("%s  ·  %s" % ["ชาย" if chosen_gender == "Male" else "หญิง",job.name])
+	_refresh_language()
 	selected_title.add_theme_color_override("font_color",colors[chosen_job])
-	selected_detail.text = "ระยะ %d เมตร  ·  อาวุธเริ่มต้นชนิด 1" % job.range
 	_build_preview()
 	_publish()
 

@@ -39,12 +39,15 @@ func _ready() -> void:
 	root.add_child(header)
 	back_button = _button(header,"กลับ",_back)
 	var title := Label.new()
-	title.text = "SKILL LAB"
+	title.text = "ห้องทดสอบสกิล"
 	title.add_theme_font_size_override("font_size",22)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 	_button(header,"บันทึก",_save)
-	_button(header,"Export JSON",_export)
+	_button(header,"ส่งออก JSON",_export)
+	var language_space := Control.new()
+	language_space.custom_minimum_size.x = 92
+	header.add_child(language_space)
 	layout = BoxContainer.new()
 	layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(layout)
@@ -59,8 +62,8 @@ func _ready() -> void:
 	canvas.target_changed.connect(_refresh_status)
 	var actions := HBoxContainer.new()
 	left.add_child(actions)
-	_button(actions,"1 เป้า",func(): canvas.reset_dummies(true); _refresh_status())
-	_button(actions,"6 เป้า",func(): canvas.reset_dummies(); _refresh_status())
+	_button(actions,"1 เป้าหมาย",func(): canvas.reset_dummies(true); _refresh_status())
+	_button(actions,"6 เป้าหมาย",func(): canvas.reset_dummies(); _refresh_status())
 	cast_button = _button(actions,"ทดสอบสกิล",_cast)
 	cast_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	status = Label.new()
@@ -79,7 +82,7 @@ func _ready() -> void:
 	job_select.select(["Red","Blue","Purple"].find(job))
 	job_select.item_selected.connect(func(i): job=["Red","Blue","Purple"][i]; _load_fields())
 	_label("ชนิดอาวุธ")
-	type_select = _options(["1 · AoE","2 · Single Target"])
+	type_select = _options(["1 · โจมตีหมู่ (AoE)","2 · โจมตีเดี่ยว"])
 	type_select.item_selected.connect(func(i): mode=i+1; _load_fields())
 	_label("สกิลโจมตี")
 	skill_select = _options(["1","2","3","4","5","6","7"])
@@ -87,18 +90,19 @@ func _ready() -> void:
 	_label("รูปทรง")
 	shape = _options(["วงกลม","พัด","เส้นตรง"])
 	shape.item_selected.connect(func(_i): _change())
-	_label("จุดเกิดวงกลม")
+	_label("จุดศูนย์กลางวงกลม")
 	center = _options(["รอบเป้าหมาย","รอบตัวละคร"])
 	center.item_selected.connect(func(_i): _change())
-	_slider("range","ระยะสกิล (ม.)",0.5,20,0.5)
-	_slider("radius","รัศมี / ครึ่งความกว้าง (ม.)",0.5,10,0.5)
-	_slider("angle","องศาพัด",15,180,5)
-	_slider("power","ตัวคูณดาเมจ",0.1,10,0.1)
-	_slider("cooldown","Cooldown (วินาที)",0.1,60,0.1)
-	_slider("hits","จำนวนฮิต",1,10,1)
-	_button(controls,"คืนค่าสกิลนี้",_reset)
-	_label("Animation / Effect: รอนำเข้า\nค่าทดลองบันทึกเฉพาะออฟไลน์")
+	_slider("range","ระยะสกิล (เมตร)",0.5,20,0.5)
+	_slider("radius","รัศมี / ครึ่งความกว้าง (เมตร)",0.5,10,0.5)
+	_slider("angle","มุมพัด (องศา)",15,180,5)
+	_slider("power","ตัวคูณความเสียหาย",0.1,10,0.1)
+	_slider("cooldown","เวลารอใช้ซ้ำ (วินาที)",0.1,60,0.1)
+	_slider("hits","จำนวนครั้งที่โจมตี",1,10,1)
+	_button(controls,"คืนค่าเริ่มต้นของสกิล",_reset)
+	_label("อนิเมชันและเอฟเฟกต์: ยังไม่ได้นำเข้า\nบันทึกค่าทดลองเฉพาะโหมดออฟไลน์")
 	resized.connect(_layout)
+	LocaleUI.changed.connect(_load_fields)
 	_layout()
 	_load_fields()
 func _button(parent: Control, caption: String, cb: Callable) -> Button:
@@ -141,7 +145,7 @@ func _load_fields() -> void:
 	loading = true
 	var skill := GameState.lab_skill(job,mode,source)
 	for i in range(7):
-		skill_select.set_item_text(i,"%d. %s" % [i+1,GameState.lab_skill(job,mode,i).name])
+		skill_select.set_item_text(i,"%d. %s" % [i+1,tr(str(GameState.lab_skill(job,mode,i).name))])
 	for k in sliders:
 		sliders[k].set_value_no_signal(float(skill.get(k,90 if k=="angle" else (1 if k=="hits" else 0))))
 	shape.select(maxi(0,["circle","cone","line"].find(skill.get("shape","circle"))))
@@ -161,14 +165,14 @@ func _update_preview(skill: Dictionary) -> void:
 	sliders.radius.editable = mode==1 and shape.selected!=1
 	sliders.angle.editable = mode==1 and shape.selected==1
 	for k in sliders:
-		values[k].text = "%s: %s" % [values[k].get_meta("caption"),str(snappedf(float(skill.get(k,90 if k=="angle" else 1)),0.1))]
+		values[k].text = "%s: %s" % [tr(str(values[k].get_meta("caption"))),str(snappedf(float(skill.get(k,90 if k=="angle" else 1)),0.1))]
 	canvas.skill = skill
 	canvas.tint = tint[job]
 	canvas.queue_redraw()
 	_refresh_status()
 	_publish()
 func _refresh_status() -> void:
-	status.text = "เป้า %.1f ม. / ระยะ %.1f ม. · HP หุ่น 1000 · ATK จำลอง 100" % [canvas.origin.distance_to(canvas.target),float(canvas.skill.get("range",0))]
+	status.text = tr("ระยะถึงเป้าหมาย %.1f ม. / ระยะสกิล %.1f ม. · HP หุ่น 1000 · ATK จำลอง 100") % [canvas.origin.distance_to(canvas.target),float(canvas.skill.get("range",0))]
 func _cast() -> void:
 	if cooldown_left > 0: return
 	var count: int = canvas.cast()
@@ -176,12 +180,12 @@ func _cast() -> void:
 		status.text = "เป้าหมายอยู่นอกระยะ"
 	else:
 		cooldown_left = float(canvas.skill.cooldown)
-		status.text = "โดน %d เป้าหมาย · %d ฮิต × %.0f ดาเมจ (จำลอง)" % [count,int(canvas.skill.get("hits",1)),100*float(canvas.skill.power)]
+		status.text = tr("โดน %d เป้าหมาย · %d ฮิต × %.0f ดาเมจ (จำลอง)") % [count,int(canvas.skill.get("hits",1)),100*float(canvas.skill.power)]
 	_publish()
 func _process(delta: float) -> void:
 	cooldown_left = maxf(0,cooldown_left-delta)
 	cast_button.disabled = cooldown_left>0
-	cast_button.text = "รอ %.1f s" % cooldown_left if cooldown_left>0 else "ทดสอบสกิล"
+	cast_button.text = tr("รอ %.1f วินาที") % cooldown_left if cooldown_left>0 else "ทดสอบสกิล"
 func _save() -> void:
 	if GameState.save_lab():
 		dirty = false

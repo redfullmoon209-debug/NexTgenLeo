@@ -89,6 +89,41 @@ func run() -> void:
 	key.pressed = false
 	scene._input(key)
 	check(scene._keyboard_movement() == Vector2.ZERO, "physical W release stops keyboard movement")
+	# PC world clicks: use real camera projection against a known visible mob.
+	scene.yaw = 0.0
+	scene.camera_pivot.rotation = Vector3(scene.pitch, 0, 0)
+	scene.camera_pivot.global_position = scene.player.global_position
+	scene.camera.force_update_transform()
+	var mob: Dictionary = game.mobs[0]
+	var original_mob_position: Vector3 = mob.node.position
+	var original_visible: bool = mob.node.visible
+	mob.node.position = Vector3(scene.player.position.x, 0.0, scene.player.position.z - 3.0)
+	mob.node.visible = true
+	var mob_point: Vector2 = scene.camera.unproject_position(mob.node.position + Vector3.UP * 0.6)
+	game.target = -1
+	scene._world_click(mob_point, false)
+	check(game.target == 0 and not game.auto_attack, "single mouse click selects visible monster without attacking")
+	scene._world_click(mob_point, true)
+	check(game.target == 0 and game.auto_attack and game.pending_skill == 0, "double click requests normal attack")
+	game.auto_attack = false
+	var attack_key := InputEventKey.new()
+	attack_key.physical_keycode = KEY_F
+	attack_key.pressed = true
+	game._input(attack_key)
+	check(game.auto_attack and game.pending_skill == 0, "physical F requests basic attack on selected monster")
+	game.auto_attack = false
+	mob.node.position = original_mob_position
+	mob.node.visible = original_visible
+	var ground: Vector3 = Vector3(scene.player.position.x + 2.5, 0.0, scene.player.position.z)
+	var ground_point: Vector2 = scene.camera.unproject_position(ground)
+	scene._world_click(ground_point, false)
+	check(scene.click_destination != Vector3.INF and scene.click_destination.distance_to(ground) < 0.1, "ground click sets precise walking destination")
+	var escape := InputEventKey.new()
+	escape.physical_keycode = KEY_ESCAPE
+	escape.pressed = true
+	scene._input(escape)
+	check(scene.click_destination == Vector3.INF, "Escape cancels click movement")
+	game.target = -1
 	check(game.owner_gm_button.visible, "Offline Sandbox restores red GM button for local testing")
 	check(game._can_use_gm(), "local offline GM is enabled without an online owner role")
 	game._show_panel("GM")

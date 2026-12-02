@@ -194,18 +194,23 @@ func _build_avatar() -> void:
 	elif id in ["staff","wood_staff","spear","vine"]:
 		_mesh(weapon,Vector3(0,-0.2,-0.3),Vector3(0.07,1.6,0.07),Color("977447"))
 		_mesh(weapon,Vector3(0,0.65,-0.3),Vector3(0.30,0.4,0.30),Color("73b8d4") if id == "staff" else Color("74b875"),"cone")
+	elif id in ["bomb_large","chemical_orb_pair"]:
+		_mesh(weapon,Vector3(0,-0.48,-0.18),Vector3.ONE * (0.42 if id == "bomb_large" else 0.24),Color("428af5"),"sphere")
 	else:
-		var firearm: bool = id in ["gun","pistol","dual_pistol"]
+		var firearm: bool = id in ["gun","pistol","dual_pistol","grenade_launcher","sniper","crossbow"]
 		var length := 0.43 if id in ["kunai","pistol","dual_pistol"] else 0.95
 		_mesh(weapon, Vector3(0,-0.44,-length*0.55), Vector3(0.14 if firearm else 0.12,0.12 if firearm else 0.05,length), Color("526679") if firearm else weapon_color)
 		_mesh(weapon, Vector3(0,-0.44,-0.15),Vector3(0.1 if firearm else 0.36,0.25 if firearm else 0.1,0.08),Color("e1bb68"))
-		if id in ["dual_pistol","dual_sword"]:
-			_mesh(limbs[2],Vector3(0,-0.44,-0.35),Vector3(0.12,0.08,length),weapon_color)
 	if "hat" in GameState.equipped or "fashion_hat" in GameState.equipped:
 		_mesh(avatar, Vector3(0, 1.88, -0.07), Vector3(0.48, 0.23, 0.28), Color("b2c8e4") if "fashion_hat" in GameState.equipped else Color("c1a258"), "cone")
-	if "weapon_left" in GameState.equipped:
-		var left_hand := str(GameState.equipped["weapon_left"].get("id", "offhand_blade"))
-		_mesh(limbs[2], Vector3(0, -0.43, -0.31), Vector3(0.10, 0.06, 0.60), Color("a1c6e6") if left_hand == "offhand_blade" else Color("d9bc85"))
+	if "weapon_left" in GameState.equipped and GameState.can_equip_weapon(GameState.equipped.weapon_left.id):
+		var left_hand := str(GameState.equipped.weapon_left.id)
+		if left_hand == "scope":
+			_mesh(weapon,Vector3(0,-0.32,-0.34),Vector3(0.11,0.11,0.30),Color("9d77df"))
+		elif left_hand == "chemical_orb_left":
+			_mesh(limbs[2],Vector3(0,-0.48,-0.18),Vector3.ONE*0.24,Color("428af5"),"sphere")
+		else:
+			_mesh(limbs[2],Vector3(0,-0.43,-0.31),Vector3(0.10,0.09,0.43 if left_hand == "pistol_left" else 0.60),Color("a1c6e6"))
 	if "accessory" in GameState.equipped:
 		_mesh(avatar, Vector3(0, 1.28, -0.16), Vector3.ONE * 0.09, Color("f4d36c"), "sphere")
 	_attach_optional_avatar_scene()
@@ -1140,8 +1145,6 @@ func _attack(index: int) -> void:
 	var job: Dictionary = GameState.job_definition()
 	if index == 0 and not job.is_empty():
 		reach = float(job.range)
-	elif index == 0 and id != "sword":
-		reach = 12 if id == "gun" else 7
 	var distance: float = world.player.position.distance_to(mob.node.position)
 	if distance > reach:
 		world.auto_destination = mob.node.position
@@ -1169,9 +1172,9 @@ func _attack(index: int) -> void:
 	if skill_role == "shred":
 		damage = maxi(1, damage + int(mob.level) * 2) # Prototype armor penetration
 	var hit_indices: Array[int] = [target]
-	if float(skill.radius) > 0 or (GameState.class_rank >= 7 and GameState.skill_mode == "AoE" and index > 0):
+	if float(skill.radius) > 0:
 		for i in range(mobs.size()):
-			if i != target and int(mobs[i].hp) > 0 and mobs[i].node.position.distance_to(mob.node.position) < 4:
+			if i != target and int(mobs[i].hp) > 0 and mobs[i].node.position.distance_to(mob.node.position) <= float(skill.radius):
 				hit_indices.append(i)
 	for i in hit_indices:
 		mobs[i].hp = maxi(0, int(mobs[i].hp) - damage)
@@ -1782,9 +1785,9 @@ func _show_panel(name: String) -> void:
 
 func _bag_status_text() -> String:
 	var gender_text := "ชาย" if GameState.gender == "Male" else "หญิง"
-	var element_text := "ยังไม่เลือก" if GameState.selected_element.is_empty() else GameState.selected_element
+	var element_text: String = str(GameState.job_definition().get("name","ยังไม่เลือก"))
 	var faction_text := "ไม่มีฝ่าย" if GameState.faction.is_empty() else GameState.faction
-	return "%s  •  คลาส %d / เลเวล %d\nโจมตี %d   ป้องกัน %d   สูง %.2f ม.\nธาตุ %s   ฝ่าย %s" % [gender_text, GameState.class_rank, GameState.level, GameState.attack_power(), GameState.defense(), GameState.height_meters(), element_text, faction_text]
+	return "%s  •  คลาส %d / เลเวล %d\nโจมตี %d   ป้องกัน %d   สูง %.2f ม.\nสาย %s   ฝ่าย %s" % [gender_text, GameState.class_rank, GameState.level, GameState.attack_power(), GameState.defense(), GameState.height_meters(), element_text, faction_text]
 
 func _bag_bar(parent: VBoxContainer, color: Color, current: float, maximum: float, title: String) -> void:
 	var bar := _bar(parent, color)
@@ -2310,18 +2313,11 @@ func _status() -> void:
 	for slot in GameState.equipped.keys():
 		_button("Unequip " + str(slot), func(): GameState.unequip(slot); _close_panel(); _show_panel("Status"), menu)
 		_button("Enhance " + str(slot) + " · 50 Gold + ore (test balance)", func(): _tell("Enhanced" if GameState.enhance(slot) else "Need ore / Gold, or max +10"), menu)
-	for element in GameState.ELEMENTS:
-		_button("Element: " + str(element), func(): _tell("Element selected" if GameState.select_element(element) else "Requires Class 3"), menu)
 	for definition in GameState.balance.professions:
-		if definition.element == GameState.selected_element:
-			_button("Class 5 · " + str(definition.name) + " / " + str(definition.weapon), func(): _tell("Profession selected" if GameState.select_job(definition.id) else "Requires Class 5 and matching element"), menu)
+		_button("Class 5 · %s · %d m" % [definition.name, definition.range], func(): _tell("เลือกสายสำเร็จ" if GameState.select_job(definition.id) else "ต้อง Class 5 และยังไม่เลือกสาย"), menu)
 	for faction in ["Light", "Dark"]:
 		_button("Class 7 faction: " + faction, func(): _tell("Faction selected" if GameState.select_faction(faction) else "Requires Class 7"), menu)
-	_button("Class 7 · AoE / Target", func():
-		if GameState.class_rank >= 7:
-			GameState.skill_mode = "AoE" if GameState.skill_mode == "Target" else "Target"
-			_tell("Skill mode: " + GameState.skill_mode), menu)
-	menu.add_child(_label("12 professions configured. Element advantage table awaits confirmed design.\nCurrent art: procedural stand-ins, no imported user skeleton."))
+	menu.add_child(_label("ชนิด 1: AoE / ชนิด 2: Single Target · เปลี่ยนตามอาวุธที่สวมใส่"))
 
 func _warp(index: int) -> void:
 	GameState.map_index = index
@@ -2372,7 +2368,7 @@ func _skills_panel() -> void:
 	menu.add_child(_label("ศูนย์พัฒนาทักษะ · แต้มสกิล %d · ทอง %d" % [GameState.skill_points, GameState.gold], 19))
 	var job: Dictionary = GameState.job_definition()
 	var origin: String = str(job.get("name", "เริ่มต้น")) if not job.is_empty() else (GameState.selected_element if not GameState.selected_element.is_empty() else "Novice")
-	menu.add_child(_label("ธาตุ / อาชีพ: %s\nสะสมแต้มเมื่อเลเวลเพิ่ม · ใช้ 1 แต้ม + เงินทองต่อการอัปหนึ่งครั้ง" % origin, 13))
+	menu.add_child(_label("สายอาชีพ: %s\nสะสมแต้มเมื่อเลเวลเพิ่ม · ใช้ 1 แต้ม + เงินทองต่อการอัปหนึ่งครั้ง" % origin, 13))
 	menu.add_child(_label("ช่องสกิลใช้งาน 3 ช่อง · เลือกสกิลกดใช้จากรายการด้านล่าง", 15))
 	for slot in range(3):
 		var source: int = GameState.skill_source(slot)
@@ -2486,11 +2482,8 @@ func _online_panel(name: String) -> void:
 		"GM":
 			menu.add_child(_label("ยืนยันสิทธิ์ GM สำเร็จ แต่คำสั่งเปลี่ยนข้อมูลออนไลน์ยังถูกปิดจนกว่าจะเปิดระบบสิทธิ์คำสั่งบนเซิร์ฟเวอร์"))
 		"Status":
-			for element in GameState.ELEMENTS:
-				_button("Class 3: " + element, func(): network.command("element",{"value":element}), menu)
 			for job in GameState.balance.professions:
-				if job.element == GameState.selected_element:
-					_button("Class 5: " + str(job.name), func(): network.command("job",{"value":job.id}), menu)
+				_button("Class 5: %s · %d m" % [job.name,job.range], func(): network.command("job",{"value":job.id}), menu)
 			for faction in ["Light","Dark"]:
 				_button("Class 7: " + faction, func(): network.command("faction",{"value":faction}), menu)
 		_:
@@ -2570,8 +2563,12 @@ func _gm_select(kind: String, value: String, persist := true) -> bool:
 			if not old.is_empty() and not old.get("gm_preview",false):
 				if GameState.inventory.size() >= 200: return false
 				GameState.inventory.append(old.duplicate(true))
+			if GameState.equipped.has("weapon_left"):
+				if GameState.inventory.size() >= 200: return false
+				GameState.inventory.append(GameState.equipped.weapon_left)
+				GameState.equipped.erase("weapon_left")
 			GameState.selected_job = value
-			GameState.selected_element = str(definition.get("element",""))
+			GameState.selected_element = ""
 			GameState.selected_path = GameState.selected_element
 			GameState.equipped.weapon = {"id":definition.get("weapon","sword"),"count":1,"enhancement":0,"gm_preview":true}
 			if not value.is_empty(): GameState.class_rank = maxi(5,GameState.class_rank)

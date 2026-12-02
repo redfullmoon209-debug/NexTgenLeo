@@ -66,12 +66,12 @@ class AuthorityTests(unittest.TestCase):
         with self.assertRaises(Rejected):self.command('element',value='Wind')
         self.a.players[self.id]['class_rank']=3
         self.command('element',value='Wind')
-        with self.assertRaises(Rejected):self.command('job',value='wind_assassin')
+        with self.assertRaises(Rejected):self.command('job',value='Blue')
         self.a.players[self.id]['class_rank']=5
         with self.assertRaises(Rejected):self.command('job',value='water_mage')
-        self.command('job',value='wind_assassin')
+        self.command('job',value='Blue')
         self.a.players[self.id]['equipped']['weapon']['enhancement']=3
-        self.command('job',value='wind_assassin')
+        self.command('job',value='Blue')
         self.assertEqual(self.a.players[self.id]['equipped']['weapon']['enhancement'],3)
         with self.assertRaises(Rejected):self.command('faction',value='Light')
         self.a.players[self.id]['class_rank']=7

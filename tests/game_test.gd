@@ -78,11 +78,18 @@ func run() -> void:
 	check(state.skill_points == 2 and state.gold < skill_gold_before and state.skill_level(2) == 2, "skill upgrade persists correct resources and level")
 	check(state.skill_definition(1).power > 1.8, "loadout skill upgrades increase combat power")
 	check(not state.upgrade_skill(-1), "invalid skill index rejected")
-	check(not state.select_job("wind_assassin"), "profession locked before Class 5")
+	check(not state.select_job("Blue"), "profession locked before Class 5")
 	state.class_rank = 5
-	check(not state.select_job("water_mage"), "profession must match element")
-	check(state.select_job("wind_assassin"), "Class 5 profession")
+	check(not state.select_job("water_mage"), "retired profession rejected")
+	check(state.select_job("Blue"), "Class 5 profession")
 	check(state.skill_catalog().size() == 14, "profession has 14 skill definitions")
+	check(state.attack_range() == 7.0 and state.weapon_type() == 1, "Blue fixed range and AoE starter")
+	check(not state.can_equip_weapon("sniper"), "cross-class weapon rejected")
+	check(state.can_equip_weapon("chemical_orb_pair"), "Blue type 2 allowed")
+	var saved_main: Dictionary = state.equipped.weapon
+	state.equipped.weapon = {"id":"chemical_orb_pair","count":1,"enhancement":0}
+	check(state.weapon_type() == 2 and state.skill_definition(1).radius == 0 and state.skill_definition(1).range == 7, "Blue type 2 single target")
+	state.equipped.weapon = saved_main
 	check(state.set_skill_slot(0, 4), "class 5 can equip a profession active skill")
 	check(state.skill_definition(1).get("role") == "aoe", "profession hotbar loads chosen skill")
 	check(not state.set_skill_slot(0, 10), "passive skill cannot occupy active hotbar")
@@ -92,14 +99,14 @@ func run() -> void:
 	check(state.attack_power() > passive_attack_before, "passive upgrade affects attack")
 	state.equipped.weapon.enhancement = 3
 	var inventory_before: int = state.inventory.size()
-	check(state.select_job("wind_assassin") and state.equipped.weapon.enhancement == 3, "repeat profession preserves equipment")
+	check(state.select_job("Blue") and state.equipped.weapon.enhancement == 3, "repeat profession preserves equipment")
 	check(state.inventory.size() == inventory_before, "repeat profession never duplicates equipment")
 	check(state.set_skill_slot(0,1), "Class 5 profession hotbar can select unlocked active skills")
 	check(not state.select_element("Water"), "element locked to profession")
 	check(not state.select_faction("Light"), "faction locked before Class 7")
 	state.class_rank = 7
 	check(state.select_faction("Light"), "Class 7 faction")
-	check(state.balance.professions.size() == 12, "twelve confirmed professions")
+	check(state.balance.professions.size() == 3, "three confirmed professions")
 	check(state.balance.skill_tiers.sovereign.unlock_class == null, "no invented sovereign unlock")
 	state.class_rank = 10
 	state.level = 100
@@ -258,6 +265,8 @@ func run() -> void:
 			if state.inventory[i].id == "fashion_hat":
 				state.remove_item(i)
 				break
+	state.selected_job = "Red"
+	state.equipped.weapon = {"id":"dual_sword","count":1,"enhancement":0}
 	check(state.add_item("offhand_blade"), "left-hand weapon can be obtained")
 	var offhand_index := -1
 	for i in range(state.inventory.size()):

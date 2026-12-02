@@ -130,7 +130,7 @@ func run() -> void:
 	check(game.panel.visible, "Offline Sandbox GM panel is accessible")
 	check(not game.network.is_gm, "offline GM does not imply online/server GM privilege")
 	check(game.gm_choosers.size() == 3,"GM exposes all three selectors")
-	check(game.gm_choosers.job.item_count == 13,"Novice plus twelve professions")
+	check(game.gm_choosers.job.item_count == 4,"Novice plus three professions")
 	check(not game.pointer_over_ui(Vector2(650,680)),"world space outside panel remains available")
 	game.gm_choosers.job.get_popup().show()
 	check(game.pointer_over_ui(Vector2(650,680)),"open dropdown reserves pointer outside parent panel")
@@ -139,7 +139,7 @@ func run() -> void:
 	check(game._gm_select("gender","Male",false) and state.gender == "Male","select Male")
 	for definition in state.balance.professions:
 		check(game._gm_select("job",definition.id,false),"GM selects " + str(definition.id))
-		check(state.selected_element == definition.element and state.equipped.weapon.id == definition.weapon,"matching element and weapon")
+		check(state.selected_element == "" and state.equipped.weapon.id == definition.weapon and state.attack_range() == float(definition.range),"matching profession, weapon and fixed range")
 	check(state.class_rank == 5,"profession test raises class minimum to five")
 	check(state.inventory.size() == 1 and state.inventory[0].enhancement == 4,"original weapon preserved exactly once")
 	check(game._gm_select("faction","Dark",false) and state.class_rank == 7,"Dark unlocked for GM")

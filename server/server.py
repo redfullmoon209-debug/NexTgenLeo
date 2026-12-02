@@ -63,6 +63,19 @@ class Authority:
                 self.db.execute('INSERT INTO characters VALUES (?,?,?)',(player_id,self.digest(token),json.dumps(state)))
         if player_id in self.players:
             raise Rejected('Session already connected')
+        old_job=state.get('selected_job','')
+        if old_job in BALANCE['legacy_jobs']:
+            state['selected_job']=BALANCE['legacy_jobs'][old_job]
+            state['selected_element']=''
+            main=state['equipped'].get('weapon')
+            if main:
+                replacement=BALANCE['legacy_weapons'].get(main['id'],main['id'])
+                if BALANCE['items'].get(replacement,{}).get('profession')!=state['selected_job']:
+                    replacement=next(j['weapon'] for j in BALANCE['professions'] if j['id']==state['selected_job'])
+                main['id']=replacement
+            left=state['equipped'].get('weapon_left')
+            if left and left['id'] not in BALANCE['items'].get((main or {}).get('id',''),{}).get('compatible',[]) and len(state['inventory'])<200:
+                state['inventory'].append(state['equipped'].pop('weapon_left'))
         self.players[player_id] = state
         self.movement_times[player_id] = self.clock()
         self.movement_credit[player_id] = 0.6
@@ -162,11 +175,22 @@ class Authority:
             if op=='sell':
                 s['gold']+=item['sell']*count;slot['count']-=count
             elif op=='equip' and item['kind']=='equipment':
+                if item['slot'] in ('weapon','weapon_left'):
+                    job=s.get('selected_job','')
+                    if item.get('retired') or (job and item.get('profession')!=job) or (not job and slot['id']!='sword'):
+                        raise Rejected('Wrong profession')
+                    main=BALANCE['items'].get(s['equipped'].get('weapon',{}).get('id',''),{})
+                    if item['slot']=='weapon_left' and slot['id'] not in main.get('compatible',[]):
+                        raise Rejected('Incompatible offhand')
+                    left=s['equipped'].get('weapon_left')
+                    if item['slot']=='weapon' and left and left['id'] not in item.get('compatible',[]):
+                        if len(s['inventory'])>=200 and 'weapon' in s['equipped']:raise Rejected('Bag full')
+                        s['inventory'].append(s['equipped'].pop('weapon_left'))
                 old=s['equipped'].get(item['slot'])
                 s['equipped'][item['slot']]=dict(slot);s['equipped'][item['slot']]['count']=1
                 slot['count']-=1
                 if old:
-                    self.add_item(s,old['id'])
+                    s['inventory'].append(old)
             elif op=='use' and item['kind'] in ('heal','stamina') and s['hp']>0:
                 key='hp' if item['kind']=='heal' else 'stamina'
                 s[key]=min(self.max_hp(s) if key=='hp' else 100,s[key]+item['value']);slot['count']-=1
@@ -184,7 +208,13 @@ class Authority:
             mob=self.mobs[index]
             reach=skill['range']; interval=skill['cooldown']
             job=next((j for j in BALANCE['professions'] if j['id']==s['selected_job']),None)
-            if skill_index==0 and job: reach=job['range'];interval=job['interval']
+            if job:
+                if skill_index==0: reach=job['range'];interval=job['interval']
+                else:
+                    main=BALANCE['items'].get(s['equipped'].get('weapon',{}).get('id',''),{})
+                    mode=main.get('weapon_type',1)
+                    skill=BALANCE['profession_skills'][f"{job['id']}:{mode}"][skill_index-1]
+                    reach=skill['range'];interval=skill['cooldown']
             cooldown=self.cooldowns.setdefault(s['id'],{})
             if mob['hp']<=0 or math.hypot(s['x']-mob['x'],s['z']-mob['z'])>reach:
                 raise Rejected('Target out of range')
@@ -223,14 +253,15 @@ class Authority:
             s['selected_element']=m['value']
         elif op=='job':
             job=next((j for j in BALANCE['professions'] if j['id']==m.get('value')),None)
-            if s['class_rank']<5 or not job or job['element']!=s['selected_element']:raise Rejected('Profession locked')
+            if s['class_rank']<5 or not job:raise Rejected('Profession locked')
             if s['selected_job']:
                 if s['selected_job']!=job['id']:raise Rejected('Profession already chosen')
                 return 'Already selected'
-            if 'weapon' in s['equipped']:
-                if len(s['inventory'])>=200:raise Rejected('Bag full')
-                s['inventory'].append(s['equipped']['weapon'])
+            old_slots=[k for k in ('weapon','weapon_left') if k in s['equipped']]
+            if len(s['inventory'])+len(old_slots)>200:raise Rejected('Bag full')
+            for k in old_slots:s['inventory'].append(s['equipped'].pop(k))
             s['selected_job']=job['id']
+            s['selected_element']=''
             s['equipped']['weapon']=dict(id=job['weapon'],count=1,enhancement=0)
         elif op=='skill':
             if not 3<=s['class_rank']<5 or not s['selected_element']:raise Rejected('Free skill selection requires Class 3–4')

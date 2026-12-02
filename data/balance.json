@@ -73,160 +73,25 @@
   ],
   "professions": [
     {
-      "id": "earth_fighter",
-      "name": "นักสู้พิภพ",
-      "element": "Earth",
-      "weapon": "knuckle",
-      "range": 2.5,
-      "interval": 0.45,
-      "skills": [
-        "Earth:0",
-        "Earth:1",
-        "Earth:2"
-      ]
-    },
-    {
-      "id": "mountain_fist",
-      "name": "จอมหมัดภูผา",
-      "element": "Earth",
-      "weapon": "fist",
-      "range": 2.5,
-      "interval": 0.9,
-      "skills": [
-        "Earth:0",
-        "Earth:1",
-        "Earth:2"
-      ]
-    },
-    {
-      "id": "water_mage",
-      "name": "จอมเวทวารี",
-      "element": "Water",
-      "weapon": "staff",
-      "range": 10,
-      "interval": 1,
-      "skills": [
-        "Water:0",
-        "Water:1",
-        "Water:2"
-      ]
-    },
-    {
-      "id": "ocean_lord",
-      "name": "จ้าวสมุทร",
-      "element": "Water",
-      "weapon": "spear",
-      "range": 4,
-      "interval": 0.8,
-      "skills": [
-        "Water:0",
-        "Water:1",
-        "Water:2"
-      ]
-    },
-    {
-      "id": "wind_assassin",
-      "name": "นักฆ่าวายุ",
-      "element": "Wind",
-      "weapon": "kunai",
-      "range": 7,
-      "interval": 0.65,
-      "skills": [
-        "Wind:0",
-        "Wind:1",
-        "Wind:2"
-      ]
-    },
-    {
-      "id": "wind_fan",
-      "name": "จอมยุทธ์พัดวายุ",
-      "element": "Wind",
-      "weapon": "fan",
-      "range": 8,
-      "interval": 0.85,
-      "skills": [
-        "Wind:0",
-        "Wind:1",
-        "Wind:2"
-      ]
-    },
-    {
-      "id": "flame_swords",
-      "name": "นักดาบเพลิง",
-      "element": "Fire",
-      "weapon": "dual_sword",
-      "range": 2.8,
-      "interval": 0.45,
-      "skills": [
-        "Fire:0",
-        "Fire:1",
-        "Fire:2"
-      ]
-    },
-    {
-      "id": "inferno_blade",
-      "name": "จอมดาบอัคคี",
-      "element": "Fire",
-      "weapon": "greatsword",
+      "id": "Red",
+      "name": "สายแดง",
       "range": 3,
-      "interval": 0.95,
-      "skills": [
-        "Fire:0",
-        "Fire:1",
-        "Fire:2"
-      ]
+      "weapon": "greatsword",
+      "interval": 0.65
     },
     {
-      "id": "thunder_gunner",
-      "name": "พลปืนอัสนี",
-      "element": "Lightning",
-      "weapon": "pistol",
+      "id": "Blue",
+      "name": "สายน้ำเงิน",
+      "range": 7,
+      "weapon": "bomb_large",
+      "interval": 0.65
+    },
+    {
+      "id": "Purple",
+      "name": "สายม่วง",
       "range": 12,
-      "interval": 1,
-      "skills": [
-        "Lightning:0",
-        "Lightning:1",
-        "Lightning:2"
-      ]
-    },
-    {
-      "id": "lightning_dual",
-      "name": "มือปืนสายฟ้า",
-      "element": "Lightning",
-      "weapon": "dual_pistol",
-      "range": 10,
-      "interval": 0.45,
-      "skills": [
-        "Lightning:0",
-        "Lightning:1",
-        "Lightning:2"
-      ]
-    },
-    {
-      "id": "vine_guardian",
-      "name": "ผู้พิทักษ์พฤกษา",
-      "element": "Wood",
-      "weapon": "vine",
-      "range": 8,
-      "interval": 0.8,
-      "skills": [
-        "Wood:0",
-        "Wood:1",
-        "Wood:2"
-      ]
-    },
-    {
-      "id": "forest_lord",
-      "name": "จ้าวไพร",
-      "element": "Wood",
-      "weapon": "wood_staff",
-      "range": 10,
-      "interval": 0.95,
-      "skills": [
-        "Wood:0",
-        "Wood:1",
-        "Wood:2"
-      ]
+      "weapon": "grenade_launcher",
+      "interval": 0.65
     }
   ],
   "maps": [
@@ -308,14 +173,18 @@
       "icon": "W"
     },
     "sword": {
-      "name": "Red Claymore",
+      "name": "ดาบเริ่มต้น",
       "price": 80,
       "sell": 20,
       "stack": 1,
       "kind": "equipment",
       "slot": "weapon",
       "icon": "/",
-      "rarity": "Rare"
+      "rarity": "Rare",
+      "profession": "Red",
+      "weapon_type": 1,
+      "compatible": [],
+      "tier": 1
     },
     "gun": {
       "name": "Ranger rifle",
@@ -325,7 +194,8 @@
       "kind": "equipment",
       "slot": "weapon",
       "icon": "⌐",
-      "rarity": "Rare"
+      "rarity": "Rare",
+      "retired": true
     },
     "kunai": {
       "name": "Golden kunai",
@@ -335,7 +205,8 @@
       "kind": "equipment",
       "slot": "weapon",
       "icon": "v",
-      "rarity": "Rare"
+      "rarity": "Rare",
+      "retired": true
     },
     "hat": {
       "name": "Scout crown",
@@ -487,7 +358,8 @@
       "kind": "equipment",
       "slot": "weapon",
       "icon": "W",
-      "rarity": "Rare"
+      "rarity": "Rare",
+      "retired": true
     },
     "fist": {
       "name": "Fist",
@@ -497,7 +369,8 @@
       "kind": "equipment",
       "slot": "weapon",
       "icon": "W",
-      "rarity": "Rare"
+      "rarity": "Rare",
+      "retired": true
     },
     "staff": {
       "name": "Staff",
@@ -507,17 +380,22 @@
       "kind": "equipment",
       "slot": "weapon",
       "icon": "W",
-      "rarity": "Rare"
+      "rarity": "Rare",
+      "retired": true
     },
     "spear": {
-      "name": "Spear",
+      "name": "ทวน",
       "price": 80,
       "sell": 20,
       "stack": 1,
       "kind": "equipment",
       "slot": "weapon",
       "icon": "W",
-      "rarity": "Rare"
+      "rarity": "Rare",
+      "profession": "Red",
+      "weapon_type": 1,
+      "compatible": [],
+      "tier": 1
     },
     "fan": {
       "name": "Fan",
@@ -527,27 +405,38 @@
       "kind": "equipment",
       "slot": "weapon",
       "icon": "W",
-      "rarity": "Rare"
+      "rarity": "Rare",
+      "retired": true
     },
     "dual_sword": {
-      "name": "Dual Sword",
+      "name": "ดาบคู่ · มือขวา",
       "price": 80,
       "sell": 20,
       "stack": 1,
       "kind": "equipment",
       "slot": "weapon",
       "icon": "W",
-      "rarity": "Rare"
+      "rarity": "Rare",
+      "profession": "Red",
+      "weapon_type": 2,
+      "compatible": [
+        "offhand_blade"
+      ],
+      "tier": 1
     },
     "greatsword": {
-      "name": "Greatsword",
+      "name": "ดาบใหญ่",
       "price": 80,
       "sell": 20,
       "stack": 1,
       "kind": "equipment",
       "slot": "weapon",
       "icon": "W",
-      "rarity": "Rare"
+      "rarity": "Rare",
+      "profession": "Red",
+      "weapon_type": 1,
+      "compatible": [],
+      "tier": 1
     },
     "pistol": {
       "name": "Pistol",
@@ -557,17 +446,24 @@
       "kind": "equipment",
       "slot": "weapon",
       "icon": "W",
-      "rarity": "Rare"
+      "rarity": "Rare",
+      "retired": true
     },
     "dual_pistol": {
-      "name": "Dual Pistol",
+      "name": "ปืนคู่ · มือขวา",
       "price": 80,
       "sell": 20,
       "stack": 1,
       "kind": "equipment",
       "slot": "weapon",
       "icon": "W",
-      "rarity": "Rare"
+      "rarity": "Rare",
+      "profession": "Purple",
+      "weapon_type": 2,
+      "compatible": [
+        "pistol_left"
+      ],
+      "tier": 1
     },
     "vine": {
       "name": "Vine",
@@ -577,7 +473,8 @@
       "kind": "equipment",
       "slot": "weapon",
       "icon": "W",
-      "rarity": "Rare"
+      "rarity": "Rare",
+      "retired": true
     },
     "wood_staff": {
       "name": "Wood Staff",
@@ -587,17 +484,22 @@
       "kind": "equipment",
       "slot": "weapon",
       "icon": "W",
-      "rarity": "Rare"
+      "rarity": "Rare",
+      "retired": true
     },
     "offhand_blade": {
-      "name": "มีดสั้นมือซ้าย",
+      "name": "ดาบคู่ · มือซ้าย",
       "price": 65,
       "sell": 16,
       "stack": 1,
       "kind": "equipment",
       "slot": "weapon_left",
       "icon": "◁",
-      "rarity": "Uncommon"
+      "rarity": "Uncommon",
+      "profession": "Red",
+      "weapon_type": 2,
+      "compatible": [],
+      "tier": 1
     },
     "mount_foal": {
       "name": "สัตว์ขี่ฝึกหัด",
@@ -673,7 +575,7 @@
       "slot": "pet_wings",
       "icon": "✧",
       "rarity": "Rare",
-      "pet_loot_radius": 1.0
+      "pet_loot_radius": 1
     },
     "pet_charm_star": {
       "name": "เครื่องรางดาวสัตว์เลี้ยง",
@@ -686,7 +588,7 @@
       "rarity": "Epic",
       "pet_power": 8,
       "pet_defense": 6,
-      "pet_loot_radius": 1.0
+      "pet_loot_radius": 1
     },
     "silver_ring": {
       "name": "แหวนเงินมือซ้าย",
@@ -777,6 +679,124 @@
       "slot": "fashion_shoes",
       "icon": "L",
       "rarity": "Uncommon"
+    },
+    "bomb_large": {
+      "price": 80,
+      "sell": 20,
+      "stack": 1,
+      "kind": "equipment",
+      "icon": "W",
+      "rarity": "Rare",
+      "name": "ลูกบอลระเบิดใหญ่",
+      "slot": "weapon",
+      "profession": "Blue",
+      "weapon_type": 1,
+      "compatible": [],
+      "tier": 1
+    },
+    "chemical_orb_pair": {
+      "price": 80,
+      "sell": 20,
+      "stack": 1,
+      "kind": "equipment",
+      "icon": "W",
+      "rarity": "Rare",
+      "name": "ลูกบอลสารเคมี · มือขวา",
+      "slot": "weapon",
+      "profession": "Blue",
+      "weapon_type": 2,
+      "compatible": [
+        "chemical_orb_left"
+      ],
+      "tier": 1
+    },
+    "chemical_orb_left": {
+      "price": 80,
+      "sell": 20,
+      "stack": 1,
+      "kind": "equipment",
+      "icon": "W",
+      "rarity": "Rare",
+      "name": "ลูกบอลสารเคมี · มือซ้าย",
+      "slot": "weapon_left",
+      "profession": "Blue",
+      "weapon_type": 2,
+      "compatible": [],
+      "tier": 1
+    },
+    "grenade_launcher": {
+      "price": 80,
+      "sell": 20,
+      "stack": 1,
+      "kind": "equipment",
+      "icon": "W",
+      "rarity": "Rare",
+      "name": "ปืนยิงระเบิด",
+      "slot": "weapon",
+      "profession": "Purple",
+      "weapon_type": 1,
+      "compatible": [],
+      "tier": 1
+    },
+    "pistol_left": {
+      "price": 80,
+      "sell": 20,
+      "stack": 1,
+      "kind": "equipment",
+      "icon": "W",
+      "rarity": "Rare",
+      "name": "ปืนคู่ · มือซ้าย",
+      "slot": "weapon_left",
+      "profession": "Purple",
+      "weapon_type": 2,
+      "compatible": [],
+      "tier": 1
+    },
+    "sniper": {
+      "price": 80,
+      "sell": 20,
+      "stack": 1,
+      "kind": "equipment",
+      "icon": "W",
+      "rarity": "Rare",
+      "name": "ปืนสไนเปอร์",
+      "slot": "weapon",
+      "profession": "Purple",
+      "weapon_type": 2,
+      "compatible": [
+        "scope"
+      ],
+      "tier": 1
+    },
+    "crossbow": {
+      "price": 80,
+      "sell": 20,
+      "stack": 1,
+      "kind": "equipment",
+      "icon": "W",
+      "rarity": "Rare",
+      "name": "หน้าไม้",
+      "slot": "weapon",
+      "profession": "Purple",
+      "weapon_type": 2,
+      "compatible": [
+        "scope"
+      ],
+      "tier": 1
+    },
+    "scope": {
+      "price": 80,
+      "sell": 20,
+      "stack": 1,
+      "kind": "equipment",
+      "icon": "W",
+      "rarity": "Rare",
+      "name": "สโคป",
+      "slot": "weapon_left",
+      "profession": "Purple",
+      "weapon_type": 2,
+      "compatible": [],
+      "tier": 1
     }
   },
   "skill_tiers": {
@@ -791,11 +811,10 @@
     }
   },
   "profession_skills": {
-    "earth_fighter": [
+    "Red:1": [
       {
-        "name": "Earth Burst",
+        "name": "สายแดง หมู่ · จู่โจม",
         "tier": "initial",
-        "element": "Earth",
         "role": "aoe",
         "cost": 18,
         "cooldown": 4,
@@ -804,724 +823,328 @@
         "radius": 4
       },
       {
-        "name": "Earth Strike",
+        "name": "สายแดง หมู่ · โจมตีหนัก",
         "tier": "initial",
-        "element": "Earth",
-        "role": "target",
+        "role": "aoe",
         "cost": 22,
         "cooldown": 6,
-        "range": 8,
+        "range": 3,
         "power": 2.2,
-        "radius": 0
+        "radius": 4
       },
       {
-        "name": "Earth Finale",
+        "name": "สายแดง หมู่ · ท่าไม้ตาย",
         "tier": "initial",
-        "element": "Earth",
-        "role": "heavy",
+        "role": "aoe",
         "cost": 30,
         "cooldown": 9,
-        "range": 6,
+        "range": 3,
         "power": 3,
-        "radius": 0
+        "radius": 4
       },
       {
-        "name": "หมัดพสุธา จู่โจม",
+        "name": "สายแดง หมู่ · จู่โจมเร็ว",
         "tier": "initial",
-        "element": "Earth",
-        "weapon": "knuckle",
-        "role": "target",
+        "role": "aoe",
         "cost": 15,
         "cooldown": 2.8,
-        "range": 3.5,
+        "range": 3,
         "power": 1.6,
-        "radius": 0
+        "radius": 4
       },
       {
-        "name": "หมัดพสุธา กวาดวง",
+        "name": "สายแดง หมู่ · กวาดล้าง",
         "tier": "initial",
-        "element": "Earth",
-        "weapon": "knuckle",
         "role": "aoe",
         "cost": 24,
         "cooldown": 5.5,
-        "range": 2.5,
+        "range": 3,
         "power": 2.05,
         "radius": 4
       },
       {
-        "name": "หมัดพสุธา พิฆาต",
+        "name": "สายแดง หมู่ · พิฆาต",
         "tier": "initial",
-        "element": "Earth",
-        "weapon": "knuckle",
-        "role": "heavy",
+        "role": "aoe",
         "cost": 35,
         "cooldown": 9.5,
-        "range": 2.5,
+        "range": 3,
         "power": 3.5,
-        "radius": 0
+        "radius": 4
       },
       {
-        "name": "หมัดพสุธา ทลายเกราะ",
+        "name": "สายแดง หมู่ · ทำลายเกราะ",
         "tier": "initial",
-        "element": "Earth",
-        "weapon": "knuckle",
-        "role": "shred",
+        "role": "aoe",
         "cost": 24,
         "cooldown": 7,
-        "range": 2.5,
+        "range": 3,
         "power": 1.85,
-        "radius": 0
+        "radius": 4
       },
       {
-        "name": "หมัดพสุธา ปลุกพลัง",
+        "name": "สายแดง หมู่ · เสริมโจมตี",
         "tier": "initial",
-        "element": "Earth",
-        "weapon": "knuckle",
         "role": "buff_attack",
         "cost": 19,
         "cooldown": 15,
-        "range": 2.5,
+        "range": 3,
         "power": 0,
         "radius": 0,
         "duration": 12
       },
       {
-        "name": "หมัดพสุธา ก้าวพริบตา",
+        "name": "สายแดง หมู่ · เสริมความเร็ว",
         "tier": "initial",
-        "element": "Earth",
-        "weapon": "knuckle",
         "role": "buff_speed",
         "cost": 17,
         "cooldown": 15,
-        "range": 2.5,
+        "range": 3,
         "power": 0,
         "radius": 0,
         "duration": 12
       },
       {
-        "name": "หมัดพสุธา ปกป้อง",
+        "name": "สายแดง หมู่ · เสริมป้องกัน",
         "tier": "initial",
-        "element": "Earth",
-        "weapon": "knuckle",
         "role": "buff_defense",
         "cost": 19,
         "cooldown": 15,
-        "range": 2.5,
+        "range": 3,
         "power": 0,
         "radius": 0,
         "duration": 12
       },
       {
-        "name": "หมัดพสุธา วิชาการโจมตี",
+        "name": "สายแดง หมู่ · วิชาโจมตี",
         "tier": "initial",
-        "element": "Earth",
-        "weapon": "knuckle",
         "role": "passive_attack",
         "cost": 0,
         "cooldown": 0,
-        "range": 2.5,
+        "range": 3,
         "power": 0,
         "radius": 0
       },
       {
-        "name": "หมัดพสุธา วิชาป้องกัน",
+        "name": "สายแดง หมู่ · วิชาป้องกัน",
         "tier": "initial",
-        "element": "Earth",
-        "weapon": "knuckle",
         "role": "passive_defense",
         "cost": 0,
         "cooldown": 0,
-        "range": 2.5,
+        "range": 3,
         "power": 0,
         "radius": 0
       },
       {
-        "name": "หมัดพสุธา จิตแห่งชีวิต",
+        "name": "สายแดง หมู่ · วิชาชีวิต",
         "tier": "initial",
-        "element": "Earth",
-        "weapon": "knuckle",
         "role": "passive_hp",
         "cost": 0,
         "cooldown": 0,
-        "range": 2.5,
+        "range": 3,
         "power": 0,
         "radius": 0
       },
       {
-        "name": "หมัดพสุธา พลังพลังงาน",
+        "name": "สายแดง หมู่ · วิชาพลังงาน",
         "tier": "initial",
-        "element": "Earth",
-        "weapon": "knuckle",
         "role": "passive_stamina",
         "cost": 0,
         "cooldown": 0,
-        "range": 2.5,
+        "range": 3,
         "power": 0,
         "radius": 0
       }
     ],
-    "mountain_fist": [
+    "Red:2": [
       {
-        "name": "Earth Burst",
+        "name": "สายแดง เดี่ยว · จู่โจม",
         "tier": "initial",
-        "element": "Earth",
-        "role": "aoe",
+        "role": "target",
         "cost": 18,
         "cooldown": 4,
         "range": 3,
         "power": 1.8,
-        "radius": 4
+        "radius": 0
       },
       {
-        "name": "Earth Strike",
+        "name": "สายแดง เดี่ยว · โจมตีหนัก",
         "tier": "initial",
-        "element": "Earth",
         "role": "target",
         "cost": 22,
         "cooldown": 6,
-        "range": 8,
+        "range": 3,
         "power": 2.2,
         "radius": 0
       },
       {
-        "name": "Earth Finale",
+        "name": "สายแดง เดี่ยว · ท่าไม้ตาย",
         "tier": "initial",
-        "element": "Earth",
-        "role": "heavy",
+        "role": "target",
         "cost": 30,
         "cooldown": 9,
-        "range": 6,
+        "range": 3,
         "power": 3,
         "radius": 0
       },
       {
-        "name": "กำปั้นภูผา จู่โจม",
+        "name": "สายแดง เดี่ยว · จู่โจมเร็ว",
         "tier": "initial",
-        "element": "Earth",
-        "weapon": "fist",
         "role": "target",
         "cost": 15,
         "cooldown": 2.8,
-        "range": 3.5,
+        "range": 3,
         "power": 1.6,
         "radius": 0
       },
       {
-        "name": "กำปั้นภูผา กวาดวง",
+        "name": "สายแดง เดี่ยว · กวาดล้าง",
         "tier": "initial",
-        "element": "Earth",
-        "weapon": "fist",
-        "role": "aoe",
+        "role": "target",
         "cost": 24,
         "cooldown": 5.5,
-        "range": 2.5,
+        "range": 3,
         "power": 2.05,
-        "radius": 4
+        "radius": 0
       },
       {
-        "name": "กำปั้นภูผา พิฆาต",
+        "name": "สายแดง เดี่ยว · พิฆาต",
         "tier": "initial",
-        "element": "Earth",
-        "weapon": "fist",
-        "role": "heavy",
+        "role": "target",
         "cost": 35,
         "cooldown": 9.5,
-        "range": 2.5,
+        "range": 3,
         "power": 3.5,
         "radius": 0
       },
       {
-        "name": "กำปั้นภูผา ทลายเกราะ",
+        "name": "สายแดง เดี่ยว · ทำลายเกราะ",
         "tier": "initial",
-        "element": "Earth",
-        "weapon": "fist",
-        "role": "shred",
+        "role": "target",
         "cost": 24,
         "cooldown": 7,
-        "range": 2.5,
+        "range": 3,
         "power": 1.85,
         "radius": 0
       },
       {
-        "name": "กำปั้นภูผา ปลุกพลัง",
+        "name": "สายแดง เดี่ยว · เสริมโจมตี",
         "tier": "initial",
-        "element": "Earth",
-        "weapon": "fist",
         "role": "buff_attack",
         "cost": 19,
         "cooldown": 15,
-        "range": 2.5,
+        "range": 3,
         "power": 0,
         "radius": 0,
         "duration": 12
       },
       {
-        "name": "กำปั้นภูผา ก้าวพริบตา",
+        "name": "สายแดง เดี่ยว · เสริมความเร็ว",
         "tier": "initial",
-        "element": "Earth",
-        "weapon": "fist",
         "role": "buff_speed",
         "cost": 17,
         "cooldown": 15,
-        "range": 2.5,
+        "range": 3,
         "power": 0,
         "radius": 0,
         "duration": 12
       },
       {
-        "name": "กำปั้นภูผา ปกป้อง",
+        "name": "สายแดง เดี่ยว · เสริมป้องกัน",
         "tier": "initial",
-        "element": "Earth",
-        "weapon": "fist",
         "role": "buff_defense",
         "cost": 19,
         "cooldown": 15,
-        "range": 2.5,
+        "range": 3,
         "power": 0,
         "radius": 0,
         "duration": 12
       },
       {
-        "name": "กำปั้นภูผา วิชาการโจมตี",
+        "name": "สายแดง เดี่ยว · วิชาโจมตี",
         "tier": "initial",
-        "element": "Earth",
-        "weapon": "fist",
         "role": "passive_attack",
         "cost": 0,
         "cooldown": 0,
-        "range": 2.5,
+        "range": 3,
         "power": 0,
         "radius": 0
       },
       {
-        "name": "กำปั้นภูผา วิชาป้องกัน",
+        "name": "สายแดง เดี่ยว · วิชาป้องกัน",
         "tier": "initial",
-        "element": "Earth",
-        "weapon": "fist",
         "role": "passive_defense",
         "cost": 0,
         "cooldown": 0,
-        "range": 2.5,
+        "range": 3,
         "power": 0,
         "radius": 0
       },
       {
-        "name": "กำปั้นภูผา จิตแห่งชีวิต",
+        "name": "สายแดง เดี่ยว · วิชาชีวิต",
         "tier": "initial",
-        "element": "Earth",
-        "weapon": "fist",
         "role": "passive_hp",
         "cost": 0,
         "cooldown": 0,
-        "range": 2.5,
+        "range": 3,
         "power": 0,
         "radius": 0
       },
       {
-        "name": "กำปั้นภูผา พลังพลังงาน",
+        "name": "สายแดง เดี่ยว · วิชาพลังงาน",
         "tier": "initial",
-        "element": "Earth",
-        "weapon": "fist",
         "role": "passive_stamina",
         "cost": 0,
         "cooldown": 0,
-        "range": 2.5,
+        "range": 3,
         "power": 0,
         "radius": 0
       }
     ],
-    "water_mage": [
+    "Blue:1": [
       {
-        "name": "Water Burst",
+        "name": "สายน้ำเงิน หมู่ · จู่โจม",
         "tier": "initial",
-        "element": "Water",
         "role": "aoe",
         "cost": 18,
         "cooldown": 4,
-        "range": 3,
+        "range": 7,
         "power": 1.8,
         "radius": 4
       },
       {
-        "name": "Water Strike",
+        "name": "สายน้ำเงิน หมู่ · โจมตีหนัก",
         "tier": "initial",
-        "element": "Water",
-        "role": "target",
+        "role": "aoe",
         "cost": 22,
         "cooldown": 6,
-        "range": 8,
+        "range": 7,
         "power": 2.2,
-        "radius": 0
+        "radius": 4
       },
       {
-        "name": "Water Finale",
+        "name": "สายน้ำเงิน หมู่ · ท่าไม้ตาย",
         "tier": "initial",
-        "element": "Water",
-        "role": "heavy",
+        "role": "aoe",
         "cost": 30,
         "cooldown": 9,
-        "range": 6,
+        "range": 7,
         "power": 3,
-        "radius": 0
+        "radius": 4
       },
       {
-        "name": "คทาวารี จู่โจม",
+        "name": "สายน้ำเงิน หมู่ · จู่โจมเร็ว",
         "tier": "initial",
-        "element": "Water",
-        "weapon": "staff",
-        "role": "target",
+        "role": "aoe",
         "cost": 15,
         "cooldown": 2.8,
-        "range": 11,
+        "range": 7,
         "power": 1.6,
-        "radius": 0
-      },
-      {
-        "name": "คทาวารี กวาดวง",
-        "tier": "initial",
-        "element": "Water",
-        "weapon": "staff",
-        "role": "aoe",
-        "cost": 24,
-        "cooldown": 5.5,
-        "range": 10,
-        "power": 2.05,
         "radius": 4
       },
       {
-        "name": "คทาวารี พิฆาต",
+        "name": "สายน้ำเงิน หมู่ · กวาดล้าง",
         "tier": "initial",
-        "element": "Water",
-        "weapon": "staff",
-        "role": "heavy",
-        "cost": 35,
-        "cooldown": 9.5,
-        "range": 10,
-        "power": 3.5,
-        "radius": 0
-      },
-      {
-        "name": "คทาวารี ทลายเกราะ",
-        "tier": "initial",
-        "element": "Water",
-        "weapon": "staff",
-        "role": "shred",
-        "cost": 24,
-        "cooldown": 7,
-        "range": 10,
-        "power": 1.85,
-        "radius": 0
-      },
-      {
-        "name": "คทาวารี ปลุกพลัง",
-        "tier": "initial",
-        "element": "Water",
-        "weapon": "staff",
-        "role": "buff_attack",
-        "cost": 19,
-        "cooldown": 15,
-        "range": 10,
-        "power": 0,
-        "radius": 0,
-        "duration": 12
-      },
-      {
-        "name": "คทาวารี ก้าวพริบตา",
-        "tier": "initial",
-        "element": "Water",
-        "weapon": "staff",
-        "role": "buff_speed",
-        "cost": 17,
-        "cooldown": 15,
-        "range": 10,
-        "power": 0,
-        "radius": 0,
-        "duration": 12
-      },
-      {
-        "name": "คทาวารี ปกป้อง",
-        "tier": "initial",
-        "element": "Water",
-        "weapon": "staff",
-        "role": "buff_defense",
-        "cost": 19,
-        "cooldown": 15,
-        "range": 10,
-        "power": 0,
-        "radius": 0,
-        "duration": 12
-      },
-      {
-        "name": "คทาวารี วิชาการโจมตี",
-        "tier": "initial",
-        "element": "Water",
-        "weapon": "staff",
-        "role": "passive_attack",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 10,
-        "power": 0,
-        "radius": 0
-      },
-      {
-        "name": "คทาวารี วิชาป้องกัน",
-        "tier": "initial",
-        "element": "Water",
-        "weapon": "staff",
-        "role": "passive_defense",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 10,
-        "power": 0,
-        "radius": 0
-      },
-      {
-        "name": "คทาวารี จิตแห่งชีวิต",
-        "tier": "initial",
-        "element": "Water",
-        "weapon": "staff",
-        "role": "passive_hp",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 10,
-        "power": 0,
-        "radius": 0
-      },
-      {
-        "name": "คทาวารี พลังพลังงาน",
-        "tier": "initial",
-        "element": "Water",
-        "weapon": "staff",
-        "role": "passive_stamina",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 10,
-        "power": 0,
-        "radius": 0
-      }
-    ],
-    "ocean_lord": [
-      {
-        "name": "Water Burst",
-        "tier": "initial",
-        "element": "Water",
-        "role": "aoe",
-        "cost": 18,
-        "cooldown": 4,
-        "range": 3,
-        "power": 1.8,
-        "radius": 4
-      },
-      {
-        "name": "Water Strike",
-        "tier": "initial",
-        "element": "Water",
-        "role": "target",
-        "cost": 22,
-        "cooldown": 6,
-        "range": 8,
-        "power": 2.2,
-        "radius": 0
-      },
-      {
-        "name": "Water Finale",
-        "tier": "initial",
-        "element": "Water",
-        "role": "heavy",
-        "cost": 30,
-        "cooldown": 9,
-        "range": 6,
-        "power": 3,
-        "radius": 0
-      },
-      {
-        "name": "หอกสมุทร จู่โจม",
-        "tier": "initial",
-        "element": "Water",
-        "weapon": "spear",
-        "role": "target",
-        "cost": 15,
-        "cooldown": 2.8,
-        "range": 5,
-        "power": 1.6,
-        "radius": 0
-      },
-      {
-        "name": "หอกสมุทร กวาดวง",
-        "tier": "initial",
-        "element": "Water",
-        "weapon": "spear",
-        "role": "aoe",
-        "cost": 24,
-        "cooldown": 5.5,
-        "range": 4,
-        "power": 2.05,
-        "radius": 4
-      },
-      {
-        "name": "หอกสมุทร พิฆาต",
-        "tier": "initial",
-        "element": "Water",
-        "weapon": "spear",
-        "role": "heavy",
-        "cost": 35,
-        "cooldown": 9.5,
-        "range": 4,
-        "power": 3.5,
-        "radius": 0
-      },
-      {
-        "name": "หอกสมุทร ทลายเกราะ",
-        "tier": "initial",
-        "element": "Water",
-        "weapon": "spear",
-        "role": "shred",
-        "cost": 24,
-        "cooldown": 7,
-        "range": 4,
-        "power": 1.85,
-        "radius": 0
-      },
-      {
-        "name": "หอกสมุทร ปลุกพลัง",
-        "tier": "initial",
-        "element": "Water",
-        "weapon": "spear",
-        "role": "buff_attack",
-        "cost": 19,
-        "cooldown": 15,
-        "range": 4,
-        "power": 0,
-        "radius": 0,
-        "duration": 12
-      },
-      {
-        "name": "หอกสมุทร ก้าวพริบตา",
-        "tier": "initial",
-        "element": "Water",
-        "weapon": "spear",
-        "role": "buff_speed",
-        "cost": 17,
-        "cooldown": 15,
-        "range": 4,
-        "power": 0,
-        "radius": 0,
-        "duration": 12
-      },
-      {
-        "name": "หอกสมุทร ปกป้อง",
-        "tier": "initial",
-        "element": "Water",
-        "weapon": "spear",
-        "role": "buff_defense",
-        "cost": 19,
-        "cooldown": 15,
-        "range": 4,
-        "power": 0,
-        "radius": 0,
-        "duration": 12
-      },
-      {
-        "name": "หอกสมุทร วิชาการโจมตี",
-        "tier": "initial",
-        "element": "Water",
-        "weapon": "spear",
-        "role": "passive_attack",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 4,
-        "power": 0,
-        "radius": 0
-      },
-      {
-        "name": "หอกสมุทร วิชาป้องกัน",
-        "tier": "initial",
-        "element": "Water",
-        "weapon": "spear",
-        "role": "passive_defense",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 4,
-        "power": 0,
-        "radius": 0
-      },
-      {
-        "name": "หอกสมุทร จิตแห่งชีวิต",
-        "tier": "initial",
-        "element": "Water",
-        "weapon": "spear",
-        "role": "passive_hp",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 4,
-        "power": 0,
-        "radius": 0
-      },
-      {
-        "name": "หอกสมุทร พลังพลังงาน",
-        "tier": "initial",
-        "element": "Water",
-        "weapon": "spear",
-        "role": "passive_stamina",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 4,
-        "power": 0,
-        "radius": 0
-      }
-    ],
-    "wind_assassin": [
-      {
-        "name": "Wind Burst",
-        "tier": "initial",
-        "element": "Wind",
-        "role": "aoe",
-        "cost": 18,
-        "cooldown": 4,
-        "range": 3,
-        "power": 1.8,
-        "radius": 4
-      },
-      {
-        "name": "Wind Strike",
-        "tier": "initial",
-        "element": "Wind",
-        "role": "target",
-        "cost": 22,
-        "cooldown": 6,
-        "range": 8,
-        "power": 2.2,
-        "radius": 0
-      },
-      {
-        "name": "Wind Finale",
-        "tier": "initial",
-        "element": "Wind",
-        "role": "heavy",
-        "cost": 30,
-        "cooldown": 9,
-        "range": 6,
-        "power": 3,
-        "radius": 0
-      },
-      {
-        "name": "คุไนวายุ จู่โจม",
-        "tier": "initial",
-        "element": "Wind",
-        "weapon": "kunai",
-        "role": "target",
-        "cost": 15,
-        "cooldown": 2.8,
-        "range": 8,
-        "power": 1.6,
-        "radius": 0
-      },
-      {
-        "name": "คุไนวายุ กวาดวง",
-        "tier": "initial",
-        "element": "Wind",
-        "weapon": "kunai",
         "role": "aoe",
         "cost": 24,
         "cooldown": 5.5,
@@ -1530,34 +1153,28 @@
         "radius": 4
       },
       {
-        "name": "คุไนวายุ พิฆาต",
+        "name": "สายน้ำเงิน หมู่ · พิฆาต",
         "tier": "initial",
-        "element": "Wind",
-        "weapon": "kunai",
-        "role": "heavy",
+        "role": "aoe",
         "cost": 35,
         "cooldown": 9.5,
         "range": 7,
         "power": 3.5,
-        "radius": 0
+        "radius": 4
       },
       {
-        "name": "คุไนวายุ ทลายเกราะ",
+        "name": "สายน้ำเงิน หมู่ · ทำลายเกราะ",
         "tier": "initial",
-        "element": "Wind",
-        "weapon": "kunai",
-        "role": "shred",
+        "role": "aoe",
         "cost": 24,
         "cooldown": 7,
         "range": 7,
         "power": 1.85,
-        "radius": 0
+        "radius": 4
       },
       {
-        "name": "คุไนวายุ ปลุกพลัง",
+        "name": "สายน้ำเงิน หมู่ · เสริมโจมตี",
         "tier": "initial",
-        "element": "Wind",
-        "weapon": "kunai",
         "role": "buff_attack",
         "cost": 19,
         "cooldown": 15,
@@ -1567,10 +1184,8 @@
         "duration": 12
       },
       {
-        "name": "คุไนวายุ ก้าวพริบตา",
+        "name": "สายน้ำเงิน หมู่ · เสริมความเร็ว",
         "tier": "initial",
-        "element": "Wind",
-        "weapon": "kunai",
         "role": "buff_speed",
         "cost": 17,
         "cooldown": 15,
@@ -1580,10 +1195,8 @@
         "duration": 12
       },
       {
-        "name": "คุไนวายุ ปกป้อง",
+        "name": "สายน้ำเงิน หมู่ · เสริมป้องกัน",
         "tier": "initial",
-        "element": "Wind",
-        "weapon": "kunai",
         "role": "buff_defense",
         "cost": 19,
         "cooldown": 15,
@@ -1593,10 +1206,8 @@
         "duration": 12
       },
       {
-        "name": "คุไนวายุ วิชาการโจมตี",
+        "name": "สายน้ำเงิน หมู่ · วิชาโจมตี",
         "tier": "initial",
-        "element": "Wind",
-        "weapon": "kunai",
         "role": "passive_attack",
         "cost": 0,
         "cooldown": 0,
@@ -1605,10 +1216,8 @@
         "radius": 0
       },
       {
-        "name": "คุไนวายุ วิชาป้องกัน",
+        "name": "สายน้ำเงิน หมู่ · วิชาป้องกัน",
         "tier": "initial",
-        "element": "Wind",
-        "weapon": "kunai",
         "role": "passive_defense",
         "cost": 0,
         "cooldown": 0,
@@ -1617,10 +1226,8 @@
         "radius": 0
       },
       {
-        "name": "คุไนวายุ จิตแห่งชีวิต",
+        "name": "สายน้ำเงิน หมู่ · วิชาชีวิต",
         "tier": "initial",
-        "element": "Wind",
-        "weapon": "kunai",
         "role": "passive_hp",
         "cost": 0,
         "cooldown": 0,
@@ -1629,10 +1236,8 @@
         "radius": 0
       },
       {
-        "name": "คุไนวายุ พลังพลังงาน",
+        "name": "สายน้ำเงิน หมู่ · วิชาพลังงาน",
         "tier": "initial",
-        "element": "Wind",
-        "weapon": "kunai",
         "role": "passive_stamina",
         "cost": 0,
         "cooldown": 0,
@@ -1641,567 +1246,195 @@
         "radius": 0
       }
     ],
-    "wind_fan": [
+    "Blue:2": [
       {
-        "name": "Wind Burst",
+        "name": "สายน้ำเงิน เดี่ยว · จู่โจม",
         "tier": "initial",
-        "element": "Wind",
-        "role": "aoe",
+        "role": "target",
         "cost": 18,
         "cooldown": 4,
-        "range": 3,
+        "range": 7,
         "power": 1.8,
-        "radius": 4
+        "radius": 0
       },
       {
-        "name": "Wind Strike",
+        "name": "สายน้ำเงิน เดี่ยว · โจมตีหนัก",
         "tier": "initial",
-        "element": "Wind",
         "role": "target",
         "cost": 22,
         "cooldown": 6,
-        "range": 8,
+        "range": 7,
         "power": 2.2,
         "radius": 0
       },
       {
-        "name": "Wind Finale",
+        "name": "สายน้ำเงิน เดี่ยว · ท่าไม้ตาย",
         "tier": "initial",
-        "element": "Wind",
-        "role": "heavy",
+        "role": "target",
         "cost": 30,
         "cooldown": 9,
-        "range": 6,
+        "range": 7,
         "power": 3,
         "radius": 0
       },
       {
-        "name": "พัดวายุ จู่โจม",
+        "name": "สายน้ำเงิน เดี่ยว · จู่โจมเร็ว",
         "tier": "initial",
-        "element": "Wind",
-        "weapon": "fan",
         "role": "target",
         "cost": 15,
         "cooldown": 2.8,
-        "range": 9,
+        "range": 7,
         "power": 1.6,
         "radius": 0
       },
       {
-        "name": "พัดวายุ กวาดวง",
+        "name": "สายน้ำเงิน เดี่ยว · กวาดล้าง",
         "tier": "initial",
-        "element": "Wind",
-        "weapon": "fan",
-        "role": "aoe",
+        "role": "target",
         "cost": 24,
         "cooldown": 5.5,
-        "range": 8,
+        "range": 7,
         "power": 2.05,
-        "radius": 4
+        "radius": 0
       },
       {
-        "name": "พัดวายุ พิฆาต",
+        "name": "สายน้ำเงิน เดี่ยว · พิฆาต",
         "tier": "initial",
-        "element": "Wind",
-        "weapon": "fan",
-        "role": "heavy",
+        "role": "target",
         "cost": 35,
         "cooldown": 9.5,
-        "range": 8,
+        "range": 7,
         "power": 3.5,
         "radius": 0
       },
       {
-        "name": "พัดวายุ ทลายเกราะ",
+        "name": "สายน้ำเงิน เดี่ยว · ทำลายเกราะ",
         "tier": "initial",
-        "element": "Wind",
-        "weapon": "fan",
-        "role": "shred",
+        "role": "target",
         "cost": 24,
         "cooldown": 7,
-        "range": 8,
+        "range": 7,
         "power": 1.85,
         "radius": 0
       },
       {
-        "name": "พัดวายุ ปลุกพลัง",
+        "name": "สายน้ำเงิน เดี่ยว · เสริมโจมตี",
         "tier": "initial",
-        "element": "Wind",
-        "weapon": "fan",
         "role": "buff_attack",
         "cost": 19,
         "cooldown": 15,
-        "range": 8,
+        "range": 7,
         "power": 0,
         "radius": 0,
         "duration": 12
       },
       {
-        "name": "พัดวายุ ก้าวพริบตา",
+        "name": "สายน้ำเงิน เดี่ยว · เสริมความเร็ว",
         "tier": "initial",
-        "element": "Wind",
-        "weapon": "fan",
         "role": "buff_speed",
         "cost": 17,
         "cooldown": 15,
-        "range": 8,
+        "range": 7,
         "power": 0,
         "radius": 0,
         "duration": 12
       },
       {
-        "name": "พัดวายุ ปกป้อง",
+        "name": "สายน้ำเงิน เดี่ยว · เสริมป้องกัน",
         "tier": "initial",
-        "element": "Wind",
-        "weapon": "fan",
         "role": "buff_defense",
         "cost": 19,
         "cooldown": 15,
-        "range": 8,
+        "range": 7,
         "power": 0,
         "radius": 0,
         "duration": 12
       },
       {
-        "name": "พัดวายุ วิชาการโจมตี",
+        "name": "สายน้ำเงิน เดี่ยว · วิชาโจมตี",
         "tier": "initial",
-        "element": "Wind",
-        "weapon": "fan",
         "role": "passive_attack",
         "cost": 0,
         "cooldown": 0,
-        "range": 8,
+        "range": 7,
         "power": 0,
         "radius": 0
       },
       {
-        "name": "พัดวายุ วิชาป้องกัน",
+        "name": "สายน้ำเงิน เดี่ยว · วิชาป้องกัน",
         "tier": "initial",
-        "element": "Wind",
-        "weapon": "fan",
         "role": "passive_defense",
         "cost": 0,
         "cooldown": 0,
-        "range": 8,
+        "range": 7,
         "power": 0,
         "radius": 0
       },
       {
-        "name": "พัดวายุ จิตแห่งชีวิต",
+        "name": "สายน้ำเงิน เดี่ยว · วิชาชีวิต",
         "tier": "initial",
-        "element": "Wind",
-        "weapon": "fan",
         "role": "passive_hp",
         "cost": 0,
         "cooldown": 0,
-        "range": 8,
+        "range": 7,
         "power": 0,
         "radius": 0
       },
       {
-        "name": "พัดวายุ พลังพลังงาน",
+        "name": "สายน้ำเงิน เดี่ยว · วิชาพลังงาน",
         "tier": "initial",
-        "element": "Wind",
-        "weapon": "fan",
         "role": "passive_stamina",
         "cost": 0,
         "cooldown": 0,
-        "range": 8,
+        "range": 7,
         "power": 0,
         "radius": 0
       }
     ],
-    "flame_swords": [
+    "Purple:1": [
       {
-        "name": "Fire Burst",
+        "name": "สายม่วง หมู่ · จู่โจม",
         "tier": "initial",
-        "element": "Fire",
         "role": "aoe",
         "cost": 18,
         "cooldown": 4,
-        "range": 3,
+        "range": 12,
         "power": 1.8,
         "radius": 4
       },
       {
-        "name": "Fire Strike",
+        "name": "สายม่วง หมู่ · โจมตีหนัก",
         "tier": "initial",
-        "element": "Fire",
-        "role": "target",
+        "role": "aoe",
         "cost": 22,
         "cooldown": 6,
-        "range": 8,
+        "range": 12,
         "power": 2.2,
-        "radius": 0
+        "radius": 4
       },
       {
-        "name": "Fire Finale",
+        "name": "สายม่วง หมู่ · ท่าไม้ตาย",
         "tier": "initial",
-        "element": "Fire",
-        "role": "heavy",
+        "role": "aoe",
         "cost": 30,
         "cooldown": 9,
-        "range": 6,
+        "range": 12,
         "power": 3,
-        "radius": 0
+        "radius": 4
       },
       {
-        "name": "ดาบคู่เพลิง จู่โจม",
+        "name": "สายม่วง หมู่ · จู่โจมเร็ว",
         "tier": "initial",
-        "element": "Fire",
-        "weapon": "dual_sword",
-        "role": "target",
+        "role": "aoe",
         "cost": 15,
         "cooldown": 2.8,
-        "range": 3.8,
+        "range": 12,
         "power": 1.6,
-        "radius": 0
-      },
-      {
-        "name": "ดาบคู่เพลิง กวาดวง",
-        "tier": "initial",
-        "element": "Fire",
-        "weapon": "dual_sword",
-        "role": "aoe",
-        "cost": 24,
-        "cooldown": 5.5,
-        "range": 2.8,
-        "power": 2.05,
         "radius": 4
       },
       {
-        "name": "ดาบคู่เพลิง พิฆาต",
+        "name": "สายม่วง หมู่ · กวาดล้าง",
         "tier": "initial",
-        "element": "Fire",
-        "weapon": "dual_sword",
-        "role": "heavy",
-        "cost": 35,
-        "cooldown": 9.5,
-        "range": 2.8,
-        "power": 3.5,
-        "radius": 0
-      },
-      {
-        "name": "ดาบคู่เพลิง ทลายเกราะ",
-        "tier": "initial",
-        "element": "Fire",
-        "weapon": "dual_sword",
-        "role": "shred",
-        "cost": 24,
-        "cooldown": 7,
-        "range": 2.8,
-        "power": 1.85,
-        "radius": 0
-      },
-      {
-        "name": "ดาบคู่เพลิง ปลุกพลัง",
-        "tier": "initial",
-        "element": "Fire",
-        "weapon": "dual_sword",
-        "role": "buff_attack",
-        "cost": 19,
-        "cooldown": 15,
-        "range": 2.8,
-        "power": 0,
-        "radius": 0,
-        "duration": 12
-      },
-      {
-        "name": "ดาบคู่เพลิง ก้าวพริบตา",
-        "tier": "initial",
-        "element": "Fire",
-        "weapon": "dual_sword",
-        "role": "buff_speed",
-        "cost": 17,
-        "cooldown": 15,
-        "range": 2.8,
-        "power": 0,
-        "radius": 0,
-        "duration": 12
-      },
-      {
-        "name": "ดาบคู่เพลิง ปกป้อง",
-        "tier": "initial",
-        "element": "Fire",
-        "weapon": "dual_sword",
-        "role": "buff_defense",
-        "cost": 19,
-        "cooldown": 15,
-        "range": 2.8,
-        "power": 0,
-        "radius": 0,
-        "duration": 12
-      },
-      {
-        "name": "ดาบคู่เพลิง วิชาการโจมตี",
-        "tier": "initial",
-        "element": "Fire",
-        "weapon": "dual_sword",
-        "role": "passive_attack",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 2.8,
-        "power": 0,
-        "radius": 0
-      },
-      {
-        "name": "ดาบคู่เพลิง วิชาป้องกัน",
-        "tier": "initial",
-        "element": "Fire",
-        "weapon": "dual_sword",
-        "role": "passive_defense",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 2.8,
-        "power": 0,
-        "radius": 0
-      },
-      {
-        "name": "ดาบคู่เพลิง จิตแห่งชีวิต",
-        "tier": "initial",
-        "element": "Fire",
-        "weapon": "dual_sword",
-        "role": "passive_hp",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 2.8,
-        "power": 0,
-        "radius": 0
-      },
-      {
-        "name": "ดาบคู่เพลิง พลังพลังงาน",
-        "tier": "initial",
-        "element": "Fire",
-        "weapon": "dual_sword",
-        "role": "passive_stamina",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 2.8,
-        "power": 0,
-        "radius": 0
-      }
-    ],
-    "inferno_blade": [
-      {
-        "name": "Fire Burst",
-        "tier": "initial",
-        "element": "Fire",
-        "role": "aoe",
-        "cost": 18,
-        "cooldown": 4,
-        "range": 3,
-        "power": 1.8,
-        "radius": 4
-      },
-      {
-        "name": "Fire Strike",
-        "tier": "initial",
-        "element": "Fire",
-        "role": "target",
-        "cost": 22,
-        "cooldown": 6,
-        "range": 8,
-        "power": 2.2,
-        "radius": 0
-      },
-      {
-        "name": "Fire Finale",
-        "tier": "initial",
-        "element": "Fire",
-        "role": "heavy",
-        "cost": 30,
-        "cooldown": 9,
-        "range": 6,
-        "power": 3,
-        "radius": 0
-      },
-      {
-        "name": "ดาบอัคคี จู่โจม",
-        "tier": "initial",
-        "element": "Fire",
-        "weapon": "greatsword",
-        "role": "target",
-        "cost": 15,
-        "cooldown": 2.8,
-        "range": 4,
-        "power": 1.6,
-        "radius": 0
-      },
-      {
-        "name": "ดาบอัคคี กวาดวง",
-        "tier": "initial",
-        "element": "Fire",
-        "weapon": "greatsword",
-        "role": "aoe",
-        "cost": 24,
-        "cooldown": 5.5,
-        "range": 3,
-        "power": 2.05,
-        "radius": 4
-      },
-      {
-        "name": "ดาบอัคคี พิฆาต",
-        "tier": "initial",
-        "element": "Fire",
-        "weapon": "greatsword",
-        "role": "heavy",
-        "cost": 35,
-        "cooldown": 9.5,
-        "range": 3,
-        "power": 3.5,
-        "radius": 0
-      },
-      {
-        "name": "ดาบอัคคี ทลายเกราะ",
-        "tier": "initial",
-        "element": "Fire",
-        "weapon": "greatsword",
-        "role": "shred",
-        "cost": 24,
-        "cooldown": 7,
-        "range": 3,
-        "power": 1.85,
-        "radius": 0
-      },
-      {
-        "name": "ดาบอัคคี ปลุกพลัง",
-        "tier": "initial",
-        "element": "Fire",
-        "weapon": "greatsword",
-        "role": "buff_attack",
-        "cost": 19,
-        "cooldown": 15,
-        "range": 3,
-        "power": 0,
-        "radius": 0,
-        "duration": 12
-      },
-      {
-        "name": "ดาบอัคคี ก้าวพริบตา",
-        "tier": "initial",
-        "element": "Fire",
-        "weapon": "greatsword",
-        "role": "buff_speed",
-        "cost": 17,
-        "cooldown": 15,
-        "range": 3,
-        "power": 0,
-        "radius": 0,
-        "duration": 12
-      },
-      {
-        "name": "ดาบอัคคี ปกป้อง",
-        "tier": "initial",
-        "element": "Fire",
-        "weapon": "greatsword",
-        "role": "buff_defense",
-        "cost": 19,
-        "cooldown": 15,
-        "range": 3,
-        "power": 0,
-        "radius": 0,
-        "duration": 12
-      },
-      {
-        "name": "ดาบอัคคี วิชาการโจมตี",
-        "tier": "initial",
-        "element": "Fire",
-        "weapon": "greatsword",
-        "role": "passive_attack",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 3,
-        "power": 0,
-        "radius": 0
-      },
-      {
-        "name": "ดาบอัคคี วิชาป้องกัน",
-        "tier": "initial",
-        "element": "Fire",
-        "weapon": "greatsword",
-        "role": "passive_defense",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 3,
-        "power": 0,
-        "radius": 0
-      },
-      {
-        "name": "ดาบอัคคี จิตแห่งชีวิต",
-        "tier": "initial",
-        "element": "Fire",
-        "weapon": "greatsword",
-        "role": "passive_hp",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 3,
-        "power": 0,
-        "radius": 0
-      },
-      {
-        "name": "ดาบอัคคี พลังพลังงาน",
-        "tier": "initial",
-        "element": "Fire",
-        "weapon": "greatsword",
-        "role": "passive_stamina",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 3,
-        "power": 0,
-        "radius": 0
-      }
-    ],
-    "thunder_gunner": [
-      {
-        "name": "Lightning Burst",
-        "tier": "initial",
-        "element": "Lightning",
-        "role": "aoe",
-        "cost": 18,
-        "cooldown": 4,
-        "range": 3,
-        "power": 1.8,
-        "radius": 4
-      },
-      {
-        "name": "Lightning Strike",
-        "tier": "initial",
-        "element": "Lightning",
-        "role": "target",
-        "cost": 22,
-        "cooldown": 6,
-        "range": 8,
-        "power": 2.2,
-        "radius": 0
-      },
-      {
-        "name": "Lightning Finale",
-        "tier": "initial",
-        "element": "Lightning",
-        "role": "heavy",
-        "cost": 30,
-        "cooldown": 9,
-        "range": 6,
-        "power": 3,
-        "radius": 0
-      },
-      {
-        "name": "ปืนอัสนี จู่โจม",
-        "tier": "initial",
-        "element": "Lightning",
-        "weapon": "pistol",
-        "role": "target",
-        "cost": 15,
-        "cooldown": 2.8,
-        "range": 13,
-        "power": 1.6,
-        "radius": 0
-      },
-      {
-        "name": "ปืนอัสนี กวาดวง",
-        "tier": "initial",
-        "element": "Lightning",
-        "weapon": "pistol",
         "role": "aoe",
         "cost": 24,
         "cooldown": 5.5,
@@ -2210,34 +1443,28 @@
         "radius": 4
       },
       {
-        "name": "ปืนอัสนี พิฆาต",
+        "name": "สายม่วง หมู่ · พิฆาต",
         "tier": "initial",
-        "element": "Lightning",
-        "weapon": "pistol",
-        "role": "heavy",
+        "role": "aoe",
         "cost": 35,
         "cooldown": 9.5,
         "range": 12,
         "power": 3.5,
-        "radius": 0
+        "radius": 4
       },
       {
-        "name": "ปืนอัสนี ทลายเกราะ",
+        "name": "สายม่วง หมู่ · ทำลายเกราะ",
         "tier": "initial",
-        "element": "Lightning",
-        "weapon": "pistol",
-        "role": "shred",
+        "role": "aoe",
         "cost": 24,
         "cooldown": 7,
         "range": 12,
         "power": 1.85,
-        "radius": 0
+        "radius": 4
       },
       {
-        "name": "ปืนอัสนี ปลุกพลัง",
+        "name": "สายม่วง หมู่ · เสริมโจมตี",
         "tier": "initial",
-        "element": "Lightning",
-        "weapon": "pistol",
         "role": "buff_attack",
         "cost": 19,
         "cooldown": 15,
@@ -2247,10 +1474,8 @@
         "duration": 12
       },
       {
-        "name": "ปืนอัสนี ก้าวพริบตา",
+        "name": "สายม่วง หมู่ · เสริมความเร็ว",
         "tier": "initial",
-        "element": "Lightning",
-        "weapon": "pistol",
         "role": "buff_speed",
         "cost": 17,
         "cooldown": 15,
@@ -2260,10 +1485,8 @@
         "duration": 12
       },
       {
-        "name": "ปืนอัสนี ปกป้อง",
+        "name": "สายม่วง หมู่ · เสริมป้องกัน",
         "tier": "initial",
-        "element": "Lightning",
-        "weapon": "pistol",
         "role": "buff_defense",
         "cost": 19,
         "cooldown": 15,
@@ -2273,10 +1496,8 @@
         "duration": 12
       },
       {
-        "name": "ปืนอัสนี วิชาการโจมตี",
+        "name": "สายม่วง หมู่ · วิชาโจมตี",
         "tier": "initial",
-        "element": "Lightning",
-        "weapon": "pistol",
         "role": "passive_attack",
         "cost": 0,
         "cooldown": 0,
@@ -2285,10 +1506,8 @@
         "radius": 0
       },
       {
-        "name": "ปืนอัสนี วิชาป้องกัน",
+        "name": "สายม่วง หมู่ · วิชาป้องกัน",
         "tier": "initial",
-        "element": "Lightning",
-        "weapon": "pistol",
         "role": "passive_defense",
         "cost": 0,
         "cooldown": 0,
@@ -2297,10 +1516,8 @@
         "radius": 0
       },
       {
-        "name": "ปืนอัสนี จิตแห่งชีวิต",
+        "name": "สายม่วง หมู่ · วิชาชีวิต",
         "tier": "initial",
-        "element": "Lightning",
-        "weapon": "pistol",
         "role": "passive_hp",
         "cost": 0,
         "cooldown": 0,
@@ -2309,10 +1526,8 @@
         "radius": 0
       },
       {
-        "name": "ปืนอัสนี พลังพลังงาน",
+        "name": "สายม่วง หมู่ · วิชาพลังงาน",
         "tier": "initial",
-        "element": "Lightning",
-        "weapon": "pistol",
         "role": "passive_stamina",
         "cost": 0,
         "cooldown": 0,
@@ -2321,512 +1536,147 @@
         "radius": 0
       }
     ],
-    "lightning_dual": [
+    "Purple:2": [
       {
-        "name": "Lightning Burst",
+        "name": "สายม่วง เดี่ยว · จู่โจม",
         "tier": "initial",
-        "element": "Lightning",
-        "role": "aoe",
+        "role": "target",
         "cost": 18,
         "cooldown": 4,
-        "range": 3,
+        "range": 12,
         "power": 1.8,
-        "radius": 4
+        "radius": 0
       },
       {
-        "name": "Lightning Strike",
+        "name": "สายม่วง เดี่ยว · โจมตีหนัก",
         "tier": "initial",
-        "element": "Lightning",
         "role": "target",
         "cost": 22,
         "cooldown": 6,
-        "range": 8,
+        "range": 12,
         "power": 2.2,
         "radius": 0
       },
       {
-        "name": "Lightning Finale",
+        "name": "สายม่วง เดี่ยว · ท่าไม้ตาย",
         "tier": "initial",
-        "element": "Lightning",
-        "role": "heavy",
+        "role": "target",
         "cost": 30,
         "cooldown": 9,
-        "range": 6,
+        "range": 12,
         "power": 3,
         "radius": 0
       },
       {
-        "name": "ปืนคู่สายฟ้า จู่โจม",
+        "name": "สายม่วง เดี่ยว · จู่โจมเร็ว",
         "tier": "initial",
-        "element": "Lightning",
-        "weapon": "dual_pistol",
         "role": "target",
         "cost": 15,
         "cooldown": 2.8,
-        "range": 11,
+        "range": 12,
         "power": 1.6,
         "radius": 0
       },
       {
-        "name": "ปืนคู่สายฟ้า กวาดวง",
+        "name": "สายม่วง เดี่ยว · กวาดล้าง",
         "tier": "initial",
-        "element": "Lightning",
-        "weapon": "dual_pistol",
-        "role": "aoe",
+        "role": "target",
         "cost": 24,
         "cooldown": 5.5,
-        "range": 10,
+        "range": 12,
         "power": 2.05,
-        "radius": 4
+        "radius": 0
       },
       {
-        "name": "ปืนคู่สายฟ้า พิฆาต",
+        "name": "สายม่วง เดี่ยว · พิฆาต",
         "tier": "initial",
-        "element": "Lightning",
-        "weapon": "dual_pistol",
-        "role": "heavy",
+        "role": "target",
         "cost": 35,
         "cooldown": 9.5,
-        "range": 10,
+        "range": 12,
         "power": 3.5,
         "radius": 0
       },
       {
-        "name": "ปืนคู่สายฟ้า ทลายเกราะ",
+        "name": "สายม่วง เดี่ยว · ทำลายเกราะ",
         "tier": "initial",
-        "element": "Lightning",
-        "weapon": "dual_pistol",
-        "role": "shred",
+        "role": "target",
         "cost": 24,
         "cooldown": 7,
-        "range": 10,
+        "range": 12,
         "power": 1.85,
         "radius": 0
       },
       {
-        "name": "ปืนคู่สายฟ้า ปลุกพลัง",
+        "name": "สายม่วง เดี่ยว · เสริมโจมตี",
         "tier": "initial",
-        "element": "Lightning",
-        "weapon": "dual_pistol",
         "role": "buff_attack",
         "cost": 19,
         "cooldown": 15,
-        "range": 10,
+        "range": 12,
         "power": 0,
         "radius": 0,
         "duration": 12
       },
       {
-        "name": "ปืนคู่สายฟ้า ก้าวพริบตา",
+        "name": "สายม่วง เดี่ยว · เสริมความเร็ว",
         "tier": "initial",
-        "element": "Lightning",
-        "weapon": "dual_pistol",
         "role": "buff_speed",
         "cost": 17,
         "cooldown": 15,
-        "range": 10,
+        "range": 12,
         "power": 0,
         "radius": 0,
         "duration": 12
       },
       {
-        "name": "ปืนคู่สายฟ้า ปกป้อง",
+        "name": "สายม่วง เดี่ยว · เสริมป้องกัน",
         "tier": "initial",
-        "element": "Lightning",
-        "weapon": "dual_pistol",
         "role": "buff_defense",
         "cost": 19,
         "cooldown": 15,
-        "range": 10,
+        "range": 12,
         "power": 0,
         "radius": 0,
         "duration": 12
       },
       {
-        "name": "ปืนคู่สายฟ้า วิชาการโจมตี",
+        "name": "สายม่วง เดี่ยว · วิชาโจมตี",
         "tier": "initial",
-        "element": "Lightning",
-        "weapon": "dual_pistol",
         "role": "passive_attack",
         "cost": 0,
         "cooldown": 0,
-        "range": 10,
+        "range": 12,
         "power": 0,
         "radius": 0
       },
       {
-        "name": "ปืนคู่สายฟ้า วิชาป้องกัน",
+        "name": "สายม่วง เดี่ยว · วิชาป้องกัน",
         "tier": "initial",
-        "element": "Lightning",
-        "weapon": "dual_pistol",
         "role": "passive_defense",
         "cost": 0,
         "cooldown": 0,
-        "range": 10,
+        "range": 12,
         "power": 0,
         "radius": 0
       },
       {
-        "name": "ปืนคู่สายฟ้า จิตแห่งชีวิต",
+        "name": "สายม่วง เดี่ยว · วิชาชีวิต",
         "tier": "initial",
-        "element": "Lightning",
-        "weapon": "dual_pistol",
         "role": "passive_hp",
         "cost": 0,
         "cooldown": 0,
-        "range": 10,
+        "range": 12,
         "power": 0,
         "radius": 0
       },
       {
-        "name": "ปืนคู่สายฟ้า พลังพลังงาน",
+        "name": "สายม่วง เดี่ยว · วิชาพลังงาน",
         "tier": "initial",
-        "element": "Lightning",
-        "weapon": "dual_pistol",
         "role": "passive_stamina",
         "cost": 0,
         "cooldown": 0,
-        "range": 10,
-        "power": 0,
-        "radius": 0
-      }
-    ],
-    "vine_guardian": [
-      {
-        "name": "Wood Burst",
-        "tier": "initial",
-        "element": "Wood",
-        "role": "aoe",
-        "cost": 18,
-        "cooldown": 4,
-        "range": 3,
-        "power": 1.8,
-        "radius": 4
-      },
-      {
-        "name": "Wood Strike",
-        "tier": "initial",
-        "element": "Wood",
-        "role": "target",
-        "cost": 22,
-        "cooldown": 6,
-        "range": 8,
-        "power": 2.2,
-        "radius": 0
-      },
-      {
-        "name": "Wood Finale",
-        "tier": "initial",
-        "element": "Wood",
-        "role": "heavy",
-        "cost": 30,
-        "cooldown": 9,
-        "range": 6,
-        "power": 3,
-        "radius": 0
-      },
-      {
-        "name": "เถาวัลย์ จู่โจม",
-        "tier": "initial",
-        "element": "Wood",
-        "weapon": "vine",
-        "role": "target",
-        "cost": 15,
-        "cooldown": 2.8,
-        "range": 9,
-        "power": 1.6,
-        "radius": 0
-      },
-      {
-        "name": "เถาวัลย์ กวาดวง",
-        "tier": "initial",
-        "element": "Wood",
-        "weapon": "vine",
-        "role": "aoe",
-        "cost": 24,
-        "cooldown": 5.5,
-        "range": 8,
-        "power": 2.05,
-        "radius": 4
-      },
-      {
-        "name": "เถาวัลย์ พิฆาต",
-        "tier": "initial",
-        "element": "Wood",
-        "weapon": "vine",
-        "role": "heavy",
-        "cost": 35,
-        "cooldown": 9.5,
-        "range": 8,
-        "power": 3.5,
-        "radius": 0
-      },
-      {
-        "name": "เถาวัลย์ ทลายเกราะ",
-        "tier": "initial",
-        "element": "Wood",
-        "weapon": "vine",
-        "role": "shred",
-        "cost": 24,
-        "cooldown": 7,
-        "range": 8,
-        "power": 1.85,
-        "radius": 0
-      },
-      {
-        "name": "เถาวัลย์ ปลุกพลัง",
-        "tier": "initial",
-        "element": "Wood",
-        "weapon": "vine",
-        "role": "buff_attack",
-        "cost": 19,
-        "cooldown": 15,
-        "range": 8,
-        "power": 0,
-        "radius": 0,
-        "duration": 12
-      },
-      {
-        "name": "เถาวัลย์ ก้าวพริบตา",
-        "tier": "initial",
-        "element": "Wood",
-        "weapon": "vine",
-        "role": "buff_speed",
-        "cost": 17,
-        "cooldown": 15,
-        "range": 8,
-        "power": 0,
-        "radius": 0,
-        "duration": 12
-      },
-      {
-        "name": "เถาวัลย์ ปกป้อง",
-        "tier": "initial",
-        "element": "Wood",
-        "weapon": "vine",
-        "role": "buff_defense",
-        "cost": 19,
-        "cooldown": 15,
-        "range": 8,
-        "power": 0,
-        "radius": 0,
-        "duration": 12
-      },
-      {
-        "name": "เถาวัลย์ วิชาการโจมตี",
-        "tier": "initial",
-        "element": "Wood",
-        "weapon": "vine",
-        "role": "passive_attack",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 8,
-        "power": 0,
-        "radius": 0
-      },
-      {
-        "name": "เถาวัลย์ วิชาป้องกัน",
-        "tier": "initial",
-        "element": "Wood",
-        "weapon": "vine",
-        "role": "passive_defense",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 8,
-        "power": 0,
-        "radius": 0
-      },
-      {
-        "name": "เถาวัลย์ จิตแห่งชีวิต",
-        "tier": "initial",
-        "element": "Wood",
-        "weapon": "vine",
-        "role": "passive_hp",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 8,
-        "power": 0,
-        "radius": 0
-      },
-      {
-        "name": "เถาวัลย์ พลังพลังงาน",
-        "tier": "initial",
-        "element": "Wood",
-        "weapon": "vine",
-        "role": "passive_stamina",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 8,
-        "power": 0,
-        "radius": 0
-      }
-    ],
-    "forest_lord": [
-      {
-        "name": "Wood Burst",
-        "tier": "initial",
-        "element": "Wood",
-        "role": "aoe",
-        "cost": 18,
-        "cooldown": 4,
-        "range": 3,
-        "power": 1.8,
-        "radius": 4
-      },
-      {
-        "name": "Wood Strike",
-        "tier": "initial",
-        "element": "Wood",
-        "role": "target",
-        "cost": 22,
-        "cooldown": 6,
-        "range": 8,
-        "power": 2.2,
-        "radius": 0
-      },
-      {
-        "name": "Wood Finale",
-        "tier": "initial",
-        "element": "Wood",
-        "role": "heavy",
-        "cost": 30,
-        "cooldown": 9,
-        "range": 6,
-        "power": 3,
-        "radius": 0
-      },
-      {
-        "name": "คทาจ้าวไพร จู่โจม",
-        "tier": "initial",
-        "element": "Wood",
-        "weapon": "wood_staff",
-        "role": "target",
-        "cost": 15,
-        "cooldown": 2.8,
-        "range": 11,
-        "power": 1.6,
-        "radius": 0
-      },
-      {
-        "name": "คทาจ้าวไพร กวาดวง",
-        "tier": "initial",
-        "element": "Wood",
-        "weapon": "wood_staff",
-        "role": "aoe",
-        "cost": 24,
-        "cooldown": 5.5,
-        "range": 10,
-        "power": 2.05,
-        "radius": 4
-      },
-      {
-        "name": "คทาจ้าวไพร พิฆาต",
-        "tier": "initial",
-        "element": "Wood",
-        "weapon": "wood_staff",
-        "role": "heavy",
-        "cost": 35,
-        "cooldown": 9.5,
-        "range": 10,
-        "power": 3.5,
-        "radius": 0
-      },
-      {
-        "name": "คทาจ้าวไพร ทลายเกราะ",
-        "tier": "initial",
-        "element": "Wood",
-        "weapon": "wood_staff",
-        "role": "shred",
-        "cost": 24,
-        "cooldown": 7,
-        "range": 10,
-        "power": 1.85,
-        "radius": 0
-      },
-      {
-        "name": "คทาจ้าวไพร ปลุกพลัง",
-        "tier": "initial",
-        "element": "Wood",
-        "weapon": "wood_staff",
-        "role": "buff_attack",
-        "cost": 19,
-        "cooldown": 15,
-        "range": 10,
-        "power": 0,
-        "radius": 0,
-        "duration": 12
-      },
-      {
-        "name": "คทาจ้าวไพร ก้าวพริบตา",
-        "tier": "initial",
-        "element": "Wood",
-        "weapon": "wood_staff",
-        "role": "buff_speed",
-        "cost": 17,
-        "cooldown": 15,
-        "range": 10,
-        "power": 0,
-        "radius": 0,
-        "duration": 12
-      },
-      {
-        "name": "คทาจ้าวไพร ปกป้อง",
-        "tier": "initial",
-        "element": "Wood",
-        "weapon": "wood_staff",
-        "role": "buff_defense",
-        "cost": 19,
-        "cooldown": 15,
-        "range": 10,
-        "power": 0,
-        "radius": 0,
-        "duration": 12
-      },
-      {
-        "name": "คทาจ้าวไพร วิชาการโจมตี",
-        "tier": "initial",
-        "element": "Wood",
-        "weapon": "wood_staff",
-        "role": "passive_attack",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 10,
-        "power": 0,
-        "radius": 0
-      },
-      {
-        "name": "คทาจ้าวไพร วิชาป้องกัน",
-        "tier": "initial",
-        "element": "Wood",
-        "weapon": "wood_staff",
-        "role": "passive_defense",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 10,
-        "power": 0,
-        "radius": 0
-      },
-      {
-        "name": "คทาจ้าวไพร จิตแห่งชีวิต",
-        "tier": "initial",
-        "element": "Wood",
-        "weapon": "wood_staff",
-        "role": "passive_hp",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 10,
-        "power": 0,
-        "radius": 0
-      },
-      {
-        "name": "คทาจ้าวไพร พลังพลังงาน",
-        "tier": "initial",
-        "element": "Wood",
-        "weapon": "wood_staff",
-        "role": "passive_stamina",
-        "cost": 0,
-        "cooldown": 0,
-        "range": 10,
+        "range": 12,
         "power": 0,
         "radius": 0
       }
@@ -3043,5 +1893,30 @@
         "radius": 0
       }
     ]
+  },
+  "legacy_jobs": {
+    "earth_fighter": "Red",
+    "mountain_fist": "Red",
+    "ocean_lord": "Red",
+    "flame_swords": "Red",
+    "inferno_blade": "Red",
+    "wind_assassin": "Blue",
+    "wind_fan": "Blue",
+    "vine_guardian": "Blue",
+    "water_mage": "Purple",
+    "forest_lord": "Purple",
+    "thunder_gunner": "Purple",
+    "lightning_dual": "Purple"
+  },
+  "legacy_weapons": {
+    "knuckle": "dual_sword",
+    "fist": "dual_sword",
+    "staff": "sniper",
+    "wood_staff": "sniper",
+    "kunai": "chemical_orb_pair",
+    "fan": "bomb_large",
+    "vine": "chemical_orb_pair",
+    "gun": "sniper",
+    "pistol": "dual_pistol"
   }
 }

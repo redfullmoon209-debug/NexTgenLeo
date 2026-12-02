@@ -113,12 +113,18 @@ func select_job(job: String) -> bool:
 	if not selected_job.is_empty():
 		return selected_job == job
 	var definition := job_definition(job)
-	if class_rank < 5 or definition.is_empty() or definition.element != selected_element:
+	if class_rank < 5 or definition.is_empty():
 		return false
-	if "weapon" in equipped:
-		if inventory.size() >= 200: return false
-		inventory.append(equipped.weapon)
+	var old_slots: Array = []
+	for slot in ["weapon","weapon_left"]:
+		if equipped.has(slot): old_slots.append(slot)
+	if inventory.size() + old_slots.size() > 200: return false
+	for slot in old_slots:
+		inventory.append(equipped[slot])
+		equipped.erase(slot)
 	selected_job = job
+	selected_element = ""
+	selected_path = ""
 	job_skill_loadout = [0, 1, 2]
 	equipped["weapon"] = {"id":definition.weapon,"count":1,"enhancement":0}
 	appearance_changed.emit()
@@ -142,7 +148,7 @@ func buff_active(id: String) -> bool:
 func attack_power() -> int:
 	var enhancement := 0
 	for slot_id in equipped:
-		if str(slot_id) in COMBAT_EQUIPMENT_SLOTS:
+		if str(slot_id) in COMBAT_EQUIPMENT_SLOTS and (slot_id != "weapon_left" or can_equip_weapon(equipped[slot_id].id)):
 			var item: Dictionary = equipped[slot_id]
 			enhancement += int(item.get("enhancement", 0))
 	return int((int(balance.attack_base) + level * int(balance.attack_per_level) + class_rank * int(balance.attack_per_class) + enhancement * 2) * (1.2 if buff_active("attack") else 1.0) * (1.0 + passive_bonus("attack")))
@@ -150,7 +156,7 @@ func attack_power() -> int:
 func defense() -> int:
 	var armor_count := 0
 	for slot_id in equipped:
-		if str(slot_id) in COMBAT_EQUIPMENT_SLOTS:
+		if str(slot_id) in COMBAT_EQUIPMENT_SLOTS and (slot_id != "weapon_left" or can_equip_weapon(equipped[slot_id].id)):
 			armor_count += 1
 	return int((int(balance.defense_base) + level + armor_count * 2) * (1.2 if buff_active("defense") else 1.0) * (1.0 + passive_bonus("defense")))
 
@@ -303,6 +309,12 @@ func use_item(index: int) -> String:
 				return "Pet equipment cannot be equipped"
 		"equipment":
 			var slot: String = item.slot
+			if slot in ["weapon","weapon_left"] and not can_equip_weapon(saved.id):
+				return "อาวุธไม่ตรงสายหรือไม่เข้าคู่"
+			if slot == "weapon" and equipped.has("weapon_left") and not item.get("compatible", []).has(equipped.weapon_left.id):
+				if inventory.size() >= 200 and equipped.has("weapon"): return "Bag full"
+				inventory.append(equipped.weapon_left)
+				equipped.erase("weapon_left")
 			remove_item(index)
 			if slot in equipped:
 				inventory.append(equipped[slot])
@@ -334,6 +346,10 @@ func use_item(index: int) -> String:
 func unequip(slot: String) -> bool:
 	if slot not in equipped or inventory.size() >= 200:
 		return false
+	if slot == "weapon" and equipped.has("weapon_left"):
+		if inventory.size() >= 199: return false
+		inventory.append(equipped.weapon_left)
+		equipped.erase("weapon_left")
 	inventory.append(equipped[slot])
 	equipped.erase(slot)
 	appearance_changed.emit()
@@ -437,7 +453,46 @@ func load_game() -> bool:
 		job_skill_loadout = [0, 1, 2]
 	for i in range(3):
 		job_skill_loadout[i] = clampi(int(job_skill_loadout[i]), 0, 9)
+	_migrate_profession()
 	return true
+
+func _migrate_profession() -> void:
+	if not balance.legacy_jobs.has(selected_job): return
+	var old_job := selected_job
+	selected_job = str(balance.legacy_jobs[old_job])
+	selected_element = ""
+	selected_path = ""
+	var old_weapon: String = str(equipped.get("weapon", {}).get("id", ""))
+	var replacement: String = str(balance.legacy_weapons.get(old_weapon, old_weapon))
+	if equipped.has("weapon"):
+		if balance.items.get(replacement, {}).get("profession", "") != selected_job:
+			replacement = str(job_definition().weapon)
+		equipped.weapon.id = replacement
+	if equipped.has("weapon_left") and not balance.items.get(replacement, {}).get("compatible", []).has(equipped.weapon_left.id) and inventory.size() < 200:
+		inventory.append(equipped.weapon_left)
+		equipped.erase("weapon_left")
+	for key in skill_levels.keys():
+		var prefix := "job:%s:" % old_job
+		if str(key).begins_with(prefix):
+			var source := int(str(key).trim_prefix(prefix))
+			var new_key := skill_key(source)
+			skill_levels[new_key] = maxi(int(skill_levels.get(new_key, 0)), int(skill_levels[key]))
+
+func weapon_type() -> int:
+	return int(balance.items.get(equipped.get("weapon", {}).get("id", ""), {}).get("weapon_type", 1))
+
+func attack_range() -> float:
+	return float(job_definition().get("range", balance.skills[0].range))
+
+func can_equip_weapon(id: String) -> bool:
+	var item: Dictionary = balance.items.get(id, {})
+	if item.is_empty() or item.get("retired", false): return false
+	if selected_job.is_empty(): return id == "sword"
+	if item.get("profession", "") != selected_job: return false
+	if item.slot == "weapon_left":
+		var main: Dictionary = balance.items.get(equipped.get("weapon", {}).get("id", ""), {})
+		return main.get("compatible", []).has(id)
+	return item.slot == "weapon"
 
 func job_definition(id: String = selected_job) -> Dictionary:
 	for job in balance.professions:
@@ -448,8 +503,9 @@ func job_definition(id: String = selected_job) -> Dictionary:
 # Each class owns its own skills; the 3 hotbar slots reference this catalog.
 # Profession catalogs have 10 active + 4 passive skills (14 total).
 func skill_catalog() -> Array:
-	if class_rank >= 5 and not selected_job.is_empty() and balance.profession_skills.has(selected_job):
-		return balance.profession_skills[selected_job]
+	var catalog_key := "%s:%d" % [selected_job, weapon_type()]
+	if class_rank >= 5 and balance.profession_skills.has(catalog_key):
+		return balance.profession_skills[catalog_key]
 	if class_rank >= 3 and not selected_element.is_empty() and balance.element_skills.has(selected_element):
 		return balance.element_skills[selected_element]
 	return balance.skills.slice(1, 4)
@@ -464,7 +520,7 @@ func skill_source(slot: int) -> int:
 	return slot
 
 func skill_key(source: int) -> String:
-	if class_rank >= 5 and not selected_job.is_empty() and source >= 3:
+	if class_rank >= 5 and not selected_job.is_empty():
 		return "job:%s:%d" % [selected_job, source]
 	if class_rank >= 3 and not selected_element.is_empty():
 		return "element:%s:%d" % [selected_element, source]
@@ -535,7 +591,9 @@ func set_skill_slot(slot: int, source: int) -> bool:
 
 func skill_definition(index: int) -> Dictionary:
 	if index == 0 or index < 0 or index > 3:
-		return balance.skills[0]
+		var basic: Dictionary = balance.skills[0].duplicate(true)
+		basic.range = attack_range()
+		return basic
 	var catalog := skill_catalog()
 	var source := skill_source(index - 1)
 	if source < 0 or source >= catalog.size():

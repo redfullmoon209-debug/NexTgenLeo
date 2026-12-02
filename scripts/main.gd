@@ -30,6 +30,7 @@ var visual: Node3D
 var dash_time := 0.0
 var fly_enabled := false
 var mouse_look_button := 0
+var mouse_joystick := false
 
 func _ready() -> void:
 	_make_world()
@@ -191,6 +192,7 @@ func _make_hud() -> void:
 func _layout_touch_ui() -> void:
 	if hud == null:
 		return
+	_cancel_pointer_input()
 	var responsive = load("res://scripts/responsive_ui.gd")
 	var bounds: Rect2 = responsive.safe_bounds(get_viewport())
 	var portrait: bool = responsive.is_portrait(bounds.size)
@@ -218,44 +220,99 @@ func _toggle_run() -> void:
 	run_enabled = not run_enabled
 	run_button.text = "วิ่ง: เปิด" if run_enabled else "วิ่ง: ปิด"
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch:
-		if event.pressed:
-			touches[event.index] = event.position
-		else:
-			touches.erase(event.index)
-			pinch_distance = 0.0
-		if event.pressed:
-			if event.position.x < get_viewport().get_visible_rect().size.x * 0.45 and joystick_finger == -1:
-				joystick_finger = event.index
-				_set_joystick(event.position)
-			elif look_finger == -1 and event.position.y < get_viewport().get_visible_rect().size.y * 0.7:
-				look_finger = event.index
-				look_previous = event.position
-		else:
-			if event.index == joystick_finger:
-				joystick_finger = -1
-				joystick_vector = Vector2.ZERO
-				_update_knob()
-			if event.index == look_finger:
-				look_finger = -1
-	elif event is InputEventScreenDrag:
-		touches[event.index] = event.position
-		var camera_touches: Array = []
-		for finger in touches:
-			if finger != joystick_finger:
-				camera_touches.append(touches[finger])
-		if camera_touches.size() == 2:
-			var distance: float = camera_touches[0].distance_to(camera_touches[1])
-			if pinch_distance > 0:
-				camera.position.z = clampf(camera.position.z - (distance - pinch_distance) * 0.025, 2.5, 16.0)
-			pinch_distance = distance
-			return
+# A pointer owns exactly one control from press to release.
+# Only camera-owned fingers are stored in touches; joystick/UI fingers never pinch.
+func _joystick_hit(point: Vector2) -> bool:
+	return joystick_origin.distance_to(point) <= joystick_base.size.x * 0.65
+
+func _world_pointer_allowed(point: Vector2) -> bool:
+	if not is_instance_valid(gameplay):
+		return false
+	return not gameplay.layout_edit and not gameplay.pointer_over_ui(point)
+
+func _camera_blocked() -> bool:
+	return is_instance_valid(gameplay) and (gameplay.panel.visible or (is_instance_valid(gameplay.silver_workspace) and gameplay.silver_workspace.visible) or gameplay.layout_edit)
+
+func _cancel_pointer_input() -> void:
+	mouse_look_button = 0
+	mouse_joystick = false
+	joystick_finger = -1
+	look_finger = -1
+	joystick_vector = Vector2.ZERO
+	touches.clear()
+	pinch_distance = 0.0
+	if is_instance_valid(joystick_knob):
+		_update_knob()
+
+func _reset_camera_gesture() -> void:
+	look_finger = -1
+	pinch_distance = 0.0
+	if touches.size() == 1:
+		look_finger = int(touches.keys()[0])
+		look_previous = touches[look_finger]
+	elif touches.size() == 2:
+		var points := touches.values()
+		pinch_distance = points[0].distance_to(points[1])
+
+func _handle_touch(event: InputEventScreenTouch) -> void:
+	if not event.pressed or event.canceled:
 		if event.index == joystick_finger:
+			joystick_finger = -1
+			joystick_vector = Vector2.ZERO
+			_update_knob()
+			get_viewport().set_input_as_handled()
+		elif touches.has(event.index):
+			touches.erase(event.index)
+			_reset_camera_gesture()
+			get_viewport().set_input_as_handled()
+		return
+	if _camera_blocked() or not _world_pointer_allowed(event.position):
+		return
+	if _joystick_hit(event.position):
+		if joystick_finger == -1 and not mouse_joystick:
+			joystick_finger = event.index
 			_set_joystick(event.position)
-		elif event.index == look_finger:
-			_rotate_camera(event.position - look_previous)
-			look_previous = event.position
+		# Never turn an extra finger on the joystick into a camera finger.
+		get_viewport().set_input_as_handled()
+		return
+	if touches.size() < 2:
+		touches[event.index] = event.position
+		_reset_camera_gesture()
+		get_viewport().set_input_as_handled()
+
+func _handle_touch_drag(event: InputEventScreenDrag) -> void:
+	if event.index == joystick_finger:
+		_set_joystick(event.position)
+		get_viewport().set_input_as_handled()
+		return
+	# Ignore drags without an accepted camera press (e.g. a button or popup).
+	if not touches.has(event.index):
+		return
+	var previous: Vector2 = touches[event.index]
+	touches[event.index] = event.position
+	if touches.size() == 2:
+		var points := touches.values()
+		var distance: float = points[0].distance_to(points[1])
+		if pinch_distance > 0.0:
+			camera.position.z = clampf(camera.position.z - (distance - pinch_distance) * 0.025, 2.5, 16.0)
+		pinch_distance = distance
+	elif touches.size() == 1:
+		_rotate_camera(event.position - previous)
+		look_previous = event.position
+	get_viewport().set_input_as_handled()
+
+func _key_down(key: Key) -> bool:
+	# Physical keys work with Thai keyboard layouts as well as English.
+	return Input.is_physical_key_pressed(key) or Input.is_key_pressed(key)
+
+func _keyboard_movement() -> Vector2:
+	var focused := get_viewport().gui_get_focus_owner()
+	if is_instance_valid(focused) and focused.is_visible_in_tree() and (focused is LineEdit or focused is TextEdit):
+		return Vector2.ZERO
+	return Vector2(
+		float(_key_down(KEY_D) or _key_down(KEY_RIGHT)) - float(_key_down(KEY_A) or _key_down(KEY_LEFT)),
+		float(_key_down(KEY_S) or _key_down(KEY_DOWN)) - float(_key_down(KEY_W) or _key_down(KEY_UP))
+	).normalized()
 
 func _set_joystick(position: Vector2) -> void:
 	joystick_vector = ((position - joystick_origin) / maxf(32.0, joystick_base.size.x * 0.43)).limit_length(1.0)
@@ -266,17 +323,21 @@ func _rotate_camera(delta: Vector2) -> void:
 	pitch = clampf(pitch - delta.y * 0.004, -0.85, -0.08)
 
 func _physics_process(delta: float) -> void:
-	var keyboard := Vector2(
-		float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)),
-		float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))
-	)
-	var movement := joystick_vector if joystick_vector.length_squared() > 0.001 else keyboard.normalized()
+	if _camera_blocked() and (joystick_finger != -1 or mouse_joystick or not touches.is_empty() or mouse_look_button != 0):
+		_cancel_pointer_input()
+	var keyboard := _keyboard_movement()
+	var movement := joystick_vector if joystick_vector.length_squared() > 0.001 else keyboard
 	camera_pivot.rotation = Vector3(pitch, yaw, 0)
 	var forward := Vector3(-sin(yaw), 0, -cos(yaw))
 	var right := Vector3(cos(yaw), 0, -sin(yaw))
 	var direction := (right * movement.x + forward * -movement.y).normalized()
 	if movement.length() > 0.05:
 		auto_destination = Vector3.INF
+		# Cancel automation even when a pointer event was consumed before gameplay._input.
+		if is_instance_valid(gameplay):
+			gameplay.npc_navigation = false
+			gameplay.auto_attack = false
+			gameplay.auto_hunt = false
 	if auto_destination != Vector3.INF:
 		var offset := auto_destination - player.position
 		offset.y = 0
@@ -284,7 +345,7 @@ func _physics_process(delta: float) -> void:
 	if GameState.hp <= 0:
 		direction = Vector3.ZERO
 	dash_time = maxf(0, dash_time - delta)
-	var speed := RUN_SPEED if run_enabled or Input.is_key_pressed(KEY_SHIFT) else SPEED
+	var speed := RUN_SPEED if run_enabled or _key_down(KEY_SHIFT) else SPEED
 	if GameState.buff_active("speed"):
 		speed *= 1.25
 	if dash_time > 0:
@@ -295,11 +356,11 @@ func _physics_process(delta: float) -> void:
 	player.velocity.z = direction.z * speed
 	if not player.is_on_floor():
 		player.velocity.y -= GRAVITY * delta
-	elif jump_requested or Input.is_key_pressed(KEY_SPACE):
+	elif jump_requested or _key_down(KEY_SPACE):
 		player.velocity.y = JUMP_SPEED
 	jump_requested = false
 	if fly_enabled:
-		player.velocity.y = 5.0 if Input.is_key_pressed(KEY_SPACE) or jump_requested else -1.0
+		player.velocity.y = 5.0 if _key_down(KEY_SPACE) or jump_requested else -1.0
 	player.move_and_slide()
 	player.position.x = clampf(player.position.x, -38, 38)
 	player.position.z = clampf(player.position.z, -38, 38)
@@ -310,41 +371,55 @@ func _physics_process(delta: float) -> void:
 	camera_pivot.global_position = player.global_position
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
-		if not event.pressed:
-			if event.button_index == mouse_look_button: mouse_look_button = 0
-		elif is_instance_valid(gameplay) and not gameplay.pointer_over_ui(event.position) and not gameplay.layout_edit:
-			mouse_look_button = event.button_index
-			get_viewport().set_input_as_handled()
+	if not is_instance_valid(joystick_base):
 		return
-	if event is InputEventMouseMotion and mouse_look_button != 0:
-		if is_instance_valid(gameplay) and (gameplay.panel.visible or (is_instance_valid(gameplay.silver_workspace) and gameplay.silver_workspace.visible) or gameplay.layout_edit):
-			mouse_look_button = 0
+	if event is InputEventScreenTouch:
+		_handle_touch(event)
+		return
+	if event is InputEventScreenDrag:
+		_handle_touch_drag(event)
+		return
+	# Godot can emit mouse events from the same mobile touch. Keep GUI
+	# emulation enabled for buttons, but NEVER use it for world movement/look.
+	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
+	if event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		if not event.pressed:
+			if event.button_index == MOUSE_BUTTON_LEFT and mouse_joystick:
+				mouse_joystick = false
+				joystick_vector = Vector2.ZERO
+				_update_knob()
+				get_viewport().set_input_as_handled()
+			if event.button_index == mouse_look_button:
+				mouse_look_button = 0
+			return
+		if _camera_blocked() or not _world_pointer_allowed(event.position):
+			return
+		if joystick_finger != -1 or not touches.is_empty():
+			return
+		if event.button_index == MOUSE_BUTTON_LEFT and _joystick_hit(event.position):
+			mouse_joystick = true
+			_set_joystick(event.position)
 		else:
+			mouse_look_button = event.button_index
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseMotion:
+		if _camera_blocked():
+			_cancel_pointer_input()
+			return
+		if mouse_joystick:
+			_set_joystick(event.position)
+			get_viewport().set_input_as_handled()
+		elif mouse_look_button != 0:
 			_rotate_camera(event.relative)
 			get_viewport().set_input_as_handled()
 		return
-	# Camera wheel belongs to the world when menus are closed, independent of GUI focus.
-	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
-		if is_instance_valid(gameplay) and not gameplay.panel.visible and not (is_instance_valid(gameplay.silver_workspace) and gameplay.silver_workspace.visible):
-			camera.position.z = clampf(camera.position.z + (-0.6 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.6),2.5,16.0)
+	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		if not _camera_blocked() and _world_pointer_allowed(event.position):
+			camera.position.z = clampf(camera.position.z + (-0.6 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.6), 2.5, 16.0)
 			get_viewport().set_input_as_handled()
-			return
-	# Release must work even when a finger ends over a GUI control.
-	if event is InputEventScreenTouch and not event.pressed:
-		touches.erase(event.index)
-		pinch_distance = 0.0
-		if event.index == joystick_finger:
-			joystick_finger = -1
-			joystick_vector = Vector2.ZERO
-			_update_knob()
-		if event.index == look_finger: look_finger = -1
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		mouse_look_button = 0
-		joystick_finger = -1
-		look_finger = -1
-		joystick_vector = Vector2.ZERO
-		touches.clear()
-		if is_instance_valid(joystick_knob): _update_knob()
+		_cancel_pointer_input()

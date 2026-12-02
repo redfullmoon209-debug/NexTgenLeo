@@ -1524,6 +1524,28 @@ func _refresh_hud() -> void:
 					silver_actions[key] = [r.get_center().x, r.get_center().y]
 			silver_data["actions"] = silver_actions
 		diagnostic["silver"] = silver_data
+		diagnostic["click_moving"] = world.click_destination != Vector3.INF
+		var ground_points: Array = []
+		for offset in [Vector3(2.5,0,-1.5), Vector3(-2.5,0,-1.5), Vector3(0,0,-3), Vector3(2.5,0,1.5)]:
+			var ground: Vector3 = world.player.global_position + Basis(Vector3.UP, world.yaw) * offset
+			ground.y = 0.0
+			if not world.camera.is_position_behind(ground):
+				var screen: Vector2 = world.camera.unproject_position(ground)
+				if world.get_viewport().get_visible_rect().has_point(screen) and not pointer_over_ui(screen):
+					ground_points.append([screen.x,screen.y])
+		diagnostic["ground_points"] = ground_points
+		var visible_targets: Array = []
+		for i in range(mobs.size()):
+			var mob: Dictionary = mobs[i]
+			var node: Node3D = mob.node
+			if int(mob.hp) <= 0 or not node.is_visible_in_tree(): continue
+			var factor := 1.0 if mob.kind == "Normal" else (1.4 if mob.kind == "Elite" else 2.0)
+			var center: Vector3 = node.global_position + Vector3.UP * 0.6 * factor
+			if world.camera.is_position_behind(center): continue
+			var screen: Vector2 = world.camera.unproject_position(center)
+			if world.get_viewport().get_visible_rect().has_point(screen) and not pointer_over_ui(screen):
+				visible_targets.append({"id":i,"point":[screen.x,screen.y],"hp":int(mob.hp)})
+		diagnostic["visible_targets"] = visible_targets
 		JavaScriptBridge.eval("window.leoDiagnostics=" + JSON.stringify(diagnostic), true)
 	map_display.queue_redraw()
 
@@ -1570,12 +1592,20 @@ func _input(event: InputEvent) -> void:
 		dragging_button.position += event.relative
 		world.get_viewport().set_input_as_handled()
 	if event is InputEventKey and event.pressed and not event.echo:
-		match event.keycode:
+		var physical: Key = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+		var focused := world.get_viewport().gui_get_focus_owner() as Control
+		if is_instance_valid(focused) and focused.is_visible_in_tree() and (focused is LineEdit or focused is TextEdit) and physical != KEY_ESCAPE:
+			return
+		if physical in [KEY_F, KEY_1, KEY_2, KEY_3, KEY_TAB, KEY_R, KEY_H, KEY_E] and (panel.visible or (is_instance_valid(silver_workspace) and silver_workspace.visible) or layout_edit):
+			return
+		match physical:
 			KEY_TAB: _select_target()
-			KEY_F: _action(2)
-			KEY_1: _action(3)
-			KEY_2: _action(4)
-			KEY_3: _action(5)
+			KEY_F:
+				if target < 0: _select_target()
+				_action(2)
+			KEY_1, KEY_2, KEY_3:
+				if target < 0: _select_target()
+				_action(int(physical) - int(KEY_1) + 3)
 			KEY_R: _action(6)
 			KEY_H: _action(7)
 			KEY_E: _pickup()
@@ -1589,7 +1619,8 @@ func _input(event: InputEvent) -> void:
 				auto_attack = false
 				auto_hunt = false
 				world.auto_destination = Vector3.INF
-			KEY_W, KEY_A, KEY_S, KEY_D:
+				world.click_destination = Vector3.INF
+			KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT:
 				npc_navigation = false
 				auto_attack = false
 				auto_hunt = false

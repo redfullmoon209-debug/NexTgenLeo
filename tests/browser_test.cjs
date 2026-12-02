@@ -227,17 +227,17 @@ async function closeBag(page) {
     await closeBag(page);
     // Test actual Web keyboard movement, not just menu shortcuts.
     await page.locator('canvas').focus();
-    let start = await diagnostics(page);
+    let movementStart = await diagnostics(page);
     await page.keyboard.down('w');
     try {
-      await page.waitForFunction(p=>Math.hypot(window.leoDiagnostics.position[0]-p[0],window.leoDiagnostics.position[2]-p[2])>0.4,start.position,{timeout:10000});
+      await page.waitForFunction(p=>Math.hypot(window.leoDiagnostics.position[0]-p[0],window.leoDiagnostics.position[2]-p[2])>0.4,movementStart.position,{timeout:10000});
     } finally { await page.keyboard.up('w'); }
     await page.waitForTimeout(350);
-    start = await diagnostics(page);
+    movementStart = await diagnostics(page);
     await page.keyboard.down('Shift');
     await page.keyboard.down('d');
     try {
-      await page.waitForFunction(p=>Math.hypot(window.leoDiagnostics.position[0]-p[0],window.leoDiagnostics.position[2]-p[2])>0.6,start.position,{timeout:10000});
+      await page.waitForFunction(p=>Math.hypot(window.leoDiagnostics.position[0]-p[0],window.leoDiagnostics.position[2]-p[2])>0.6,movementStart.position,{timeout:10000});
     } finally { await page.keyboard.up('d'); await page.keyboard.up('Shift'); }
     await page.mouse.move(700,400);
     await page.mouse.wheel(0,-300);

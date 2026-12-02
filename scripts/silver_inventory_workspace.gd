@@ -491,7 +491,7 @@ func _set_extension(mode: String) -> void:
 				var map_name: String = str(GameState.balance.maps[i].get("name", "Map"))
 				_button("ไปยัง " + map_name, func(): game.call("_warp", map_index), extension_content, 36)
 		"Pet":
-			extension_content.add_child(_label("สัตว์เลี้ยง Lv.%d · EXP %d\nวิวัฒนาการ %d / 5" % [GameState.pet_level, GameState.pet_exp, GameState.pet_stage], 13))
+			extension_content.add_child(_label(tr("สัตว์เลี้ยง Lv.%d · EXP %d\nวิวัฒนาการ %d / 5") % [GameState.pet_level, GameState.pet_exp, GameState.pet_stage], 13))
 			_button("เรียกสัตว์เลี้ยง" if not GameState.pet_enabled else "เก็บสัตว์เลี้ยง", func():
 				GameState.pet_enabled = not GameState.pet_enabled
 				game.call("_save")
@@ -508,7 +508,7 @@ func _set_extension(mode: String) -> void:
 				extension_content.add_child(check)
 			for radius in [12.0, 20.0, 36.0]:
 				var hunting_radius: float = float(radius)
-				_button("ระยะล่า %d เมตร" % int(radius), func(): game.call("_select_hunt_radius", hunting_radius), extension_content, 34)
+				_button(tr("ระยะล่า %d เมตร") % int(radius), func(): game.call("_select_hunt_radius", hunting_radius), extension_content, 34)
 			_button("เปิด / ปิดล่าอัตโนมัติ", func(): game.call("_action", 7); close_workspace(), extension_content, 41)
 		"Skills":
 			_extension_skills()
@@ -524,7 +524,7 @@ func _set_extension(mode: String) -> void:
 			, extension_content)
 			for ui_pct in [90, 100, 110, 120]:
 				var amount: int = int(ui_pct)
-				_button("ขนาด UI %d%%" % amount, func(): game.call("_set_ui_scale", float(amount) / 100.0), extension_content)
+				_button(tr("ขนาด UI %d%%") % amount, func(): game.call("_set_ui_scale", float(amount) / 100.0), extension_content)
 		"Connect":
 			extension_content.add_child(_label("การเชื่อมต่อออนไลน์ใช้เซิร์ฟเวอร์ที่เจ้าของระบุ\nข้อมูลออฟไลน์ไม่ย้ายไปเซิร์ฟเวอร์อัตโนมัติ", 12))
 			var address := LineEdit.new()
@@ -569,7 +569,7 @@ func _extension_shop(cash_shop: bool) -> void:
 		, extension_content, 35)
 
 func _extension_quest() -> void:
-	extension_content.add_child(_label("เควสต์เริ่มต้น: %s\nกำจัดศัตรู %d / 5" % [GameState.quest_state, GameState.quest_kills], 13))
+	extension_content.add_child(_label(tr("เควสต์เริ่มต้น: %s\nกำจัดศัตรู %d / 5") % [GameState.quest_state, GameState.quest_kills], 13))
 	_button("นำทางไปหา NPC เควสต์", func():
 		var quest_npc: Node3D = game.get("npc")
 		if is_instance_valid(quest_npc):
@@ -592,7 +592,7 @@ func _extension_quest() -> void:
 	, extension_content, 40)
 
 func _extension_skills() -> void:
-	extension_content.add_child(_label("แต้มสกิล %d  •  ทอง %d" % [GameState.skill_points, GameState.gold], 15))
+	extension_content.add_child(_label(tr("แต้มสกิล %d  •  ทอง %d") % [GameState.skill_points, GameState.gold], 15))
 	extension_content.add_child(_label("เลเวลเพิ่ม = +1 แต้ม\nอัปสกิลใช้ 1 แต้ม + เงินทอง", 11))
 	if is_instance_valid(game) and (game.network.active or game.network.connecting):
 		extension_content.add_child(_label("โหมดออนไลน์: การอัปสกิลรอระบบเซิร์ฟเวอร์", 12))
@@ -606,8 +606,8 @@ func _extension_skills() -> void:
 		var source := GameState.skill_source(slot)
 		var title := "ว่าง"
 		if source >= 0 and source < catalog.size():
-			title = str(catalog[source].get("name", "สกิล"))
-		var box := _button("ช่อง %d\n%s" % [slot + 1, title], func(): pass, layout, 55.0)
+			title = tr(str(catalog[source].get("name", "สกิล")))
+		var box := _button(tr("ช่อง %d\n%s") % [slot + 1, title], func(): pass, layout, 55.0)
 		box.name = "SkillHotbarSlot%d" % (slot + 1)
 		box.disabled = true
 	for source in range(catalog.size()):
@@ -616,10 +616,10 @@ func _extension_skills() -> void:
 		var role := str(skill.get("role", ""))
 		var passive := role.begins_with("passive_")
 		var level_value := GameState.skill_level(index)
-		extension_content.add_child(_label("%02d. %s\n%s · Lv.%d/10 · พลังงาน %d" % [index + 1, str(skill.get("name", "สกิล")), "ติดตัว" if passive else "กดใช้", level_value, int(skill.get("cost", 0))], 12))
+		extension_content.add_child(_label(tr("%02d. %s\n%s · Lv.%d/10 · พลังงาน %d") % [index + 1, tr(str(skill.get("name", "สกิล"))), "ติดตัว" if passive else "กดใช้", level_value, int(skill.get("cost", 0))], 12))
 		var upgrade_cost: int = GameState.skill_gold_cost(index)
 		if upgrade_cost >= 0:
-			var upgrade := _button("＋ อัปสกิล 1 แต้ม / %d ทอง" % upgrade_cost, func():
+			var upgrade := _button(tr("＋ อัปสกิล 1 แต้ม / %d ทอง") % upgrade_cost, func():
 				if GameState.upgrade_skill(index):
 					game.call("_save")
 					game.call("_tell", "อัปเกรดสกิลสำเร็จ")
@@ -636,7 +636,7 @@ func _extension_skills() -> void:
 			extension_content.add_child(equip_row)
 			for slot in range(3):
 				var target_slot: int = slot
-				var equip := _button("ช่อง %d" % (target_slot + 1), func():
+				var equip := _button(tr("ช่อง %d") % (target_slot + 1), func():
 					if GameState.set_skill_slot(target_slot, index):
 						game.call("_save")
 						game.call("_tell", "เปลี่ยนช่องสกิลแล้ว")
@@ -686,7 +686,7 @@ func _refresh_equipment() -> void:
 		{"id":"ring_right","title":"แหวน"}
 	]:
 		_equipment_slot(str(definition["id"]), str(definition["title"]), accessory_stack, true)
-	stats_label.text = "PvE  ATK %d  DEF %d  HP %d / %d\nPvP  แยกค่าสถานะเมื่อระบบ PvP เปิดใช้งาน" % [GameState.attack_power(), GameState.defense(), GameState.hp, GameState.max_hp]
+	stats_label.text = tr("PvE  ATK %d  DEF %d  HP %d / %d\nPvP  แยกค่าสถานะเมื่อระบบ PvP เปิดใช้งาน") % [GameState.attack_power(), GameState.defense(), GameState.hp, GameState.max_hp]
 
 func _equipment_slot(slot_id: String, caption: String, parent: BoxContainer, is_jewelry: bool) -> void:
 	var unit := VBoxContainer.new()
@@ -734,8 +734,8 @@ func _refresh_contents() -> void:
 		item_grid.remove_child(child)
 		child.queue_free()
 	page = clampi(page, 0, 1)
-	page_label.text = "หน้า %d / 2" % (page + 1)
-	inventory_summary.text = "เก็บ %d / 200 ช่อง   •   Gold %d   •   Cash %d" % [GameState.inventory.size(), GameState.gold, GameState.cash]
+	page_label.text = tr("หน้า %d / 2") % (page + 1)
+	inventory_summary.text = tr("เก็บ %d / 200 ช่อง   •   Gold %d   •   Cash %d") % [GameState.inventory.size(), GameState.gold, GameState.cash]
 	for offset in range(100):
 		var index := page * 100 + offset
 		var slot := Button.new()
@@ -746,7 +746,7 @@ func _refresh_contents() -> void:
 		slot.add_theme_stylebox_override("hover", _slot_style())
 		slot.add_theme_stylebox_override("pressed", _slot_style())
 		slot.set_meta("leo_fantasy_skin", true)
-		slot.tooltip_text = "ช่องว่าง %d" % (index + 1)
+		slot.tooltip_text = tr("ช่องว่าง %d") % (index + 1)
 		if index < GameState.inventory.size():
 			var owned: Dictionary = GameState.inventory[index]
 			var item: Dictionary = GameState.balance.items.get(str(owned.get("id", "")), {})
@@ -802,7 +802,7 @@ func _confirm_sell() -> void:
 	if received >= 0:
 		bulk_selection.clear()
 		bulk_mode = false
-		game.call("_tell", "ขาย %d ช่อง ได้รับ %d Gold" % [sell_count, received])
+		game.call("_tell", tr("ขาย %d ช่อง ได้รับ %d Gold") % [sell_count, received])
 		_refresh_contents()
 	else:
 		game.call("_tell", "ขายไม่สำเร็จ โปรดลองเลือกใหม่")

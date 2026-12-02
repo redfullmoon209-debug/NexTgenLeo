@@ -1159,7 +1159,7 @@ func _attack(index: int) -> void:
 		var duration: float = float(skill.get("duration", 10.0)) + float(skill.get("level", 1)) * 0.7
 		GameState.buffs[buff_stat] = Time.get_unix_time_from_system() + duration
 		GameState._recalculate_stats(false)
-		_tell("เปิดบัฟ %s · %.0f วินาที" % [str(skill.name), duration])
+		_tell(tr("เปิดบัฟ %s · %.0f วินาที") % [tr(str(skill.name)), duration])
 		GameState.progression_changed.emit()
 		cooldowns[index] = float(skill.cooldown)
 		pending_skill = 0
@@ -1352,9 +1352,9 @@ func _thai_skill_name(index: int) -> String:
 
 func _refresh_hud() -> void:
 	var portrait_ui := world.get_viewport().get_visible_rect().size.y > world.get_viewport().get_visible_rect().size.x
-	stats_label.text = ("%s  |  C%d Lv%d" % ["ชาย" if GameState.gender == "Male" else "หญิง", GameState.class_rank, GameState.level]) if portrait_ui else ("%s · คลาส %d / เลเวล %d" % ["ชาย" if GameState.gender == "Male" else "หญิง", GameState.class_rank, GameState.level])
+	stats_label.text = ("%s  |  C%d Lv%d" % [tr("ชาย" if GameState.gender == "Male" else "หญิง"), GameState.class_rank, GameState.level]) if portrait_ui else (tr("%s · คลาส %d / เลเวล %d") % [tr("ชาย" if GameState.gender == "Male" else "หญิง"), GameState.class_rank, GameState.level])
 	hud_portrait_label.text = "ช" if GameState.gender == "Male" else "ญ"
-	hud_currency_label.text = ("ทอง %d  |  แคช %d" if portrait_ui else "ทอง %d   |   แคช %d") % [GameState.gold, GameState.cash]
+	hud_currency_label.text = (tr("ทอง %d  |  แคช %d") if portrait_ui else tr("ทอง %d   |   แคช %d")) % [GameState.gold, GameState.cash]
 	hp_bar.max_value = GameState.max_hp
 	hp_bar.value = GameState.hp
 	stamina_bar.max_value = GameState.max_stamina
@@ -1374,8 +1374,8 @@ func _refresh_hud() -> void:
 				bar.max_value = maxf(1.0, maximum)
 				bar.value = value
 				bar.get_node("Value").text = "%s  %d / %d" % [["HP", "พลังงาน", "EXP"][i], int(value), int(maximum)]
-	var quest_title: String = "ยังไม่ได้รับ" if GameState.quest_state == "available" else ("เสร็จสิ้น" if GameState.quest_state == "complete" else "กำลังทำ")
-	quest_label.text = ("เควสต์: %s  %d/5\n%s" if portrait_ui else "แผนที่: %s\nเควสต์เริ่มต้น: %s   %d/5") % ([quest_title, GameState.quest_kills, str(GameState.balance.maps[GameState.map_index].name)] if portrait_ui else [str(GameState.balance.maps[GameState.map_index].name), quest_title, GameState.quest_kills])
+	var quest_title: String = tr("ยังไม่ได้รับ" if GameState.quest_state == "available" else ("เสร็จสิ้น" if GameState.quest_state == "complete" else "กำลังทำ"))
+	quest_label.text = (tr("เควสต์: %s  %d/5\n%s") if portrait_ui else tr("แผนที่: %s\nเควสต์เริ่มต้น: %s   %d/5")) % ([quest_title, GameState.quest_kills, tr(str(GameState.balance.maps[GameState.map_index].name))] if portrait_ui else [tr(str(GameState.balance.maps[GameState.map_index].name)), quest_title, GameState.quest_kills])
 	target_label.text = "กด TAB หรือ LOCK เพื่อเลือกเป้าหมาย" if target < 0 else "%s · Lv.%d · HP %d/%d" % [mobs[target].kind + " Mossling", int(mobs[target].level), int(mobs[target].hp), int(mobs[target].max_hp)]
 	hud_target_hp.visible = target >= 0 and target < mobs.size()
 	if hud_target_hp.visible:
@@ -1386,7 +1386,7 @@ func _refresh_hud() -> void:
 	for buff_id in GameState.buffs:
 		if GameState.buff_active(str(buff_id)):
 			active_buffs += 1
-	hud_state_label.text = ("AUTO %s  /  PET %s  /  BUFF %d" % ["ON" if auto_hunt else "OFF", "ON" if GameState.pet_enabled else "OFF", active_buffs]) if world.get_viewport().get_visible_rect().size.y > world.get_viewport().get_visible_rect().size.x else ("ล่าอัตโนมัติ: %s  |  สัตว์เก็บของ: %s  |  บัฟ: %d" % ["เปิด" if auto_hunt else "ปิด", "เรียก" if GameState.pet_enabled else "เก็บ", active_buffs])
+	hud_state_label.text = ("AUTO %s  /  PET %s  /  BUFF %d" % ["ON" if auto_hunt else "OFF", "ON" if GameState.pet_enabled else "OFF", active_buffs]) if world.get_viewport().get_visible_rect().size.y > world.get_viewport().get_visible_rect().size.x else (tr("ล่าอัตโนมัติ: %s  |  สัตว์เก็บของ: %s  |  บัฟ: %d") % ["เปิด" if auto_hunt else "ปิด", "เรียก" if GameState.pet_enabled else "เก็บ", active_buffs])
 	hud_target_panel.visible = target >= 0 or world.get_viewport().get_visible_rect().size.x >= world.get_viewport().get_visible_rect().size.y
 	for i in range(4):
 		var button := skill_buttons[i + 2]
@@ -1660,7 +1660,7 @@ func _select_hunt_skill(index: int, enabled: bool) -> void:
 func _select_hunt_radius(radius: float) -> void:
 	hunt_radius = clampf(radius, 8.0, 40.0)
 	_save_hunt_preferences()
-	_tell("บันทึกระยะล่าอัตโนมัติ %d เมตร" % int(hunt_radius))
+	_tell(tr("บันทึกระยะล่าอัตโนมัติ %d เมตร") % int(hunt_radius))
 
 func _close_panel() -> void:
 	if is_instance_valid(silver_workspace):
@@ -1759,7 +1759,7 @@ func _show_panel(name: String) -> void:
 				check.toggled.connect(func(on): _select_hunt_skill(index, on))
 				menu.add_child(check)
 			for radius in [12.0, 20.0, 36.0]:
-				_button("ระยะค้นหา %d เมตร" % int(radius), func(): _select_hunt_radius(radius), menu)
+				_button(tr("ระยะค้นหา %d เมตร") % int(radius), func(): _select_hunt_radius(radius), menu)
 			_button("Start / stop Auto Hunt", func(): _action(7); _close_panel(), menu)
 		"Skills":
 			_skills_panel()
@@ -1772,7 +1772,7 @@ func _show_panel(name: String) -> void:
 			_button("คืนตำแหน่งปุ่ม", func(): GameState.settings.button_offsets = {}; GameState.settings["button_offsets_portrait"] = {}; GameState.settings["button_offsets_landscape"] = {}; _layout(); _save(), menu)
 			for ui_pct in [90, 100, 110, 120]:
 				var pct: int = int(ui_pct)
-				_button("ขนาด UI %d%%" % pct, func(): _set_ui_scale(float(pct) / 100.0), menu)
+				_button(tr("ขนาด UI %d%%") % pct, func(): _set_ui_scale(float(pct) / 100.0), menu)
 			for quality in ["Low", "Medium", "High"]:
 				_button(quality, func(): GameState.settings.quality = quality; world.get_viewport().scaling_3d_scale = 0.65 if quality == "Low" else 1.0; _set_shadows(quality == "High"); _tell("Quality: " + quality), menu)
 			menu.add_child(_label("FPS %d · Render objects %d\nStatic memory %.1f MB\nLocal sandbox saves use this browser only." % [Engine.get_frames_per_second(), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0]))
@@ -1789,10 +1789,10 @@ func _show_panel(name: String) -> void:
 			_button("Revive here · requires crystal", func(): _revive(true), menu)
 
 func _bag_status_text() -> String:
-	var gender_text := "ชาย" if GameState.gender == "Male" else "หญิง"
+	var gender_text := tr("ชาย" if GameState.gender == "Male" else "หญิง")
 	var element_text: String = str(GameState.job_definition().get("name","ยังไม่เลือก"))
 	var faction_text := "ไม่มีฝ่าย" if GameState.faction.is_empty() else GameState.faction
-	return "%s  •  คลาส %d / เลเวล %d\nโจมตี %d   ป้องกัน %d   สูง %.2f ม.\nสาย %s   ฝ่าย %s" % [gender_text, GameState.class_rank, GameState.level, GameState.attack_power(), GameState.defense(), GameState.height_meters(), element_text, faction_text]
+	return tr("%s  •  คลาส %d / เลเวล %d\nโจมตี %d   ป้องกัน %d   สูง %.2f ม.\nสาย %s   ฝ่าย %s") % [gender_text, GameState.class_rank, GameState.level, GameState.attack_power(), GameState.defense(), GameState.height_meters(), element_text, faction_text]
 
 func _bag_bar(parent: VBoxContainer, color: Color, current: float, maximum: float, title: String) -> void:
 	var bar := _bar(parent, color)
@@ -1842,7 +1842,7 @@ func _bag_equipment_slot(slot_id: String, title: String, region: String, parent:
 	button.add_theme_stylebox_override("hover", _equipment_slot_style(accent, filled, true))
 	button.add_theme_stylebox_override("pressed", _equipment_slot_style(Color("ecf4ff"), filled, true))
 	button.add_theme_stylebox_override("focus", _equipment_slot_style(Color("e6ecf5"), filled, true))
-	button.tooltip_text = ("%s — แตะเพื่อเลือกไอเทมจากกระเป๋า" % title) if not filled else ("%s: %s — แตะเพื่อถอด" % [title, str(item.get("name", equipped.get("id", "")))])
+	button.tooltip_text = (tr("%s — แตะเพื่อเลือกไอเทมจากกระเป๋า") % title) if not filled else (tr("%s: %s — แตะเพื่อถอด") % [title, str(item.get("name", equipped.get("id", "")))])
 	bag_equipment_buttons.append(button)
 	bag_slot_regions[slot_id] = region
 
@@ -1990,8 +1990,8 @@ func _bag() -> void:
 	inventory_column.add_theme_constant_override("separation", 3)
 	bag_inventory_panel.add_child(inventory_column)
 	_add_royal_trim(bag_inventory_panel)
-	inventory_column.add_child(_royal_heading("กระเป๋า • %d / 200" % GameState.inventory.size(), 16))
-	var inventory_summary: Label = _label("ทอง %d  แคช %d" % [GameState.gold, GameState.cash], 12)
+	inventory_column.add_child(_royal_heading(tr("กระเป๋า • %d / 200") % GameState.inventory.size(), 16))
+	var inventory_summary: Label = _label(tr("ทอง %d  แคช %d") % [GameState.gold, GameState.cash], 12)
 	inventory_column.add_child(inventory_summary)
 	# No vertical scrolling inside the item grid. Screen capacity determines
 	# how many of the fixed 200 slots are visible per numbered page.
@@ -2008,7 +2008,7 @@ func _bag() -> void:
 	bag_page_size = clampi(grid_columns * grid_rows, grid_columns * 3, 100)
 	bag_page_count = maxi(1, int(ceil(200.0 / float(bag_page_size))))
 	bag_page = clampi(bag_page, 0, bag_page_count - 1)
-	inventory_summary.text = "ทอง %d  แคช %d  หน้า %d/%d" % [GameState.gold, GameState.cash, bag_page + 1, bag_page_count]
+	inventory_summary.text = tr("ทอง %d  แคช %d  หน้า %d/%d") % [GameState.gold, GameState.cash, bag_page + 1, bag_page_count]
 	var page_actions := HBoxContainer.new()
 	page_actions.name = "InventoryPagination"
 	page_actions.add_theme_constant_override("separation", 3)
@@ -2039,7 +2039,7 @@ func _bag() -> void:
 	toggle_bulk.name = "BulkSelectionToggle"
 	toggle_bulk.custom_minimum_size = Vector2(98, 32)
 	var selected_count := bag_bulk_selection.size()
-	var bulk_sell := _button("ขายที่เลือก (%d)" % selected_count, func(): _bag_bulk_confirm_open(), bulk_actions)
+	var bulk_sell := _button(tr("ขายที่เลือก (%d)") % selected_count, func(): _bag_bulk_confirm_open(), bulk_actions)
 	bulk_sell.name = "BulkSaleButton"
 	bulk_sell.custom_minimum_size = Vector2(123, 32)
 	bulk_sell.disabled = not bag_bulk_mode or selected_count == 0
@@ -2055,7 +2055,7 @@ func _bag() -> void:
 		if index >= 200:
 			break
 		var slot_text := "·"
-		var item_tip := "ช่องว่าง %d" % (index + 1)
+		var item_tip := tr("ช่องว่าง %d") % (index + 1)
 		if index < GameState.inventory.size():
 			var slot: Dictionary = GameState.inventory[index]
 			var item: Dictionary = GameState.balance.items.get(slot.id, {})
@@ -2101,7 +2101,7 @@ func _pet_accessory_slot(slot_id: String, caption: String, parent: Container, mi
 	button.add_theme_stylebox_override("normal", _equipment_slot_style(Color("d0a65d"), filled))
 	button.add_theme_stylebox_override("hover", _equipment_slot_style(Color("f3d896"), true, true))
 	button.add_theme_stylebox_override("pressed", _equipment_slot_style(Color("ffffff"), true, true))
-	button.tooltip_text = ("%s: %s (แตะเพื่อถอด)" % [caption, str(item.get("name", ""))]) if filled else ("%s — แตะเพื่อสวมอุปกรณ์จากกระเป๋า" % caption)
+	button.tooltip_text = (tr("%s: %s (แตะเพื่อถอด)") % [caption, str(item.get("name", ""))]) if filled else (tr("%s — แตะเพื่อสวมอุปกรณ์จากกระเป๋า") % caption)
 	pet_gear_buttons.append(button)
 
 func _pet_accessory_clicked(slot_id: String) -> void:
@@ -2120,7 +2120,7 @@ func _pet_accessory_clicked(slot_id: String) -> void:
 				_save()
 				_refresh_bag_contents()
 			return
-	_tell("ยังไม่มี%sในกระเป๋า สามารถซื้อได้จากร้านค้า" % slot_id)
+	_tell(tr("ยังไม่มี%sในกระเป๋า สามารถซื้อได้จากร้านค้า") % slot_id)
 
 func _build_bag_pet_preview(parent: PanelContainer) -> void:
 	# Do not show the default test animal as equipped. Empty slot = silhouette.
@@ -2182,7 +2182,7 @@ func _build_bag_pet_section(parent: VBoxContainer) -> void:
 	card.add_child(stack)
 	_add_royal_trim(card)
 	var has_pet: bool = GameState.equipped.has("loot_pet")
-	stack.add_child(_royal_heading("สัตว์เลี้ยงของฉัน  •  Lv.%d" % GameState.pet_level, 13))
+	stack.add_child(_royal_heading(tr("สัตว์เลี้ยงของฉัน  •  Lv.%d") % GameState.pet_level, 13))
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override("separation", 3)
 	stack.add_child(body)
@@ -2215,7 +2215,7 @@ func _build_bag_pet_section(parent: VBoxContainer) -> void:
 	]:
 		_pet_accessory_slot(str(spec.slot), str(spec.caption), accessories, 51.0)
 	var bonus: Dictionary = GameState.pet_bonus()
-	var bonus_text := _label("พลังสัตว์ +%d  ป้องกัน +%d  ระยะเก็บ +%.1f ม." % [int(bonus.power), int(bonus.defense), float(bonus.loot_radius)], 10)
+	var bonus_text := _label(tr("พลังสัตว์ +%d  ป้องกัน +%d  ระยะเก็บ +%.1f ม.") % [int(bonus.power), int(bonus.defense), float(bonus.loot_radius)], 10)
 	bonus_text.add_theme_color_override("font_color", Color("b6d9ff"))
 	stack.add_child(bonus_text)
 
@@ -2269,11 +2269,11 @@ func _bag_bulk_confirm() -> void:
 		var definition: Dictionary = GameState.balance.items.get(str(stack.id), {})
 		total += int(definition.get("sell", 0)) * amount
 		names.append("%s ×%d" % [str(definition.get("name", stack.id)), amount])
-	menu.add_child(_label("ขายไอเทมที่เลือก %d ช่อง\n%s\nรับเงินรวม %d Gold" % [bag_bulk_selection.size(), "\n".join(names), total], 14))
+	menu.add_child(_label(tr("ขายไอเทมที่เลือก %d ช่อง\n%s\nรับเงินรวม %d Gold") % [bag_bulk_selection.size(), "\n".join(names), total], 14))
 	_button("ยืนยันขายทั้งหมด", func():
 		var amount: int = GameState.sell_many(bag_bulk_selection)
 		if amount >= 0:
-			_tell("ขายสำเร็จ ได้รับ %d Gold" % amount)
+			_tell(tr("ขายสำเร็จ ได้รับ %d Gold") % amount)
 			bag_bulk_mode = false
 			bag_bulk_selection.clear()
 		else:
@@ -2305,16 +2305,16 @@ func _item_menu(index: int) -> void:
 
 func _shop(is_cash: bool) -> void:
 	_button("ร้านค้า NPC" if is_cash else "ร้านค้าแคช (ทดสอบ)", func(): _show_panel("Shop" if is_cash else "Cash"), menu)
-	menu.add_child(_label("Gold %d · Cash %d" % [GameState.gold, GameState.cash]))
+	menu.add_child(_label(tr("Gold %d · Cash %d") % [GameState.gold, GameState.cash]))
 	for id in GameState.balance.items:
 		var item: Dictionary = GameState.balance.items[id]
 		if item.get("retired", false): continue
 		if bool(item.get("cash", false)) != is_cash:
 			continue
-		_button("%s  %s · %d %s" % [item.icon, item.name, int(item.price), "Cash" if is_cash else "Gold"], func(): _tell("Purchased " + str(item.name) if GameState.buy(id) else "Insufficient currency or bag space"), menu)
+		_button("%s  %s · %d %s" % [item.icon, item.name, int(item.price), "Cash" if is_cash else "Gold"], func(): _tell("Purchased " + tr(str(item.name)) if GameState.buy(id) else "Insufficient currency or bag space"), menu)
 
 func _status() -> void:
-	menu.add_child(_label("%s · %.2fm\nClass %d · Level %d · EXP %d / %d\nATK %d · DEF %d · CRIT 12%%\nสาย: %s · ระยะ %s ม.\nชนิดอาวุธ: %s · ฝ่าย: %s" % [GameState.gender, GameState.height_meters(), GameState.class_rank, GameState.level, GameState.exp, GameState.exp_required(), GameState.attack_power(), GameState.defense(), str(GameState.job_definition().get("name","เริ่มต้น")), GameState.attack_range(), GameState.weapon_type(), GameState.faction]))
+	menu.add_child(_label(tr("%s · %.2fm\nClass %d · Level %d · EXP %d / %d\nATK %d · DEF %d · CRIT 12%%\nสาย: %s · ระยะ %s ม.\nชนิดอาวุธ: %s · ฝ่าย: %s") % [GameState.gender, GameState.height_meters(), GameState.class_rank, GameState.level, GameState.exp, GameState.exp_required(), GameState.attack_power(), GameState.defense(), tr(str(GameState.job_definition().get("name","เริ่มต้น"))), GameState.attack_range(), GameState.weapon_type(), GameState.faction]))
 	_button("Switch Male / Female", func(): GameState.gender = "Female" if GameState.gender == "Male" else "Male"; _build_avatar(); _close_panel(); _show_panel("Status"), menu)
 	for slot in GameState.equipped.keys():
 		_button("Unequip " + str(slot), func(): GameState.unequip(slot); _close_panel(); _show_panel("Status"), menu)
@@ -2372,16 +2372,16 @@ func _gm() -> void:
 	_button("Reset hunt quest", func(): GameState.quest_state = "available"; GameState.quest_kills = 0, menu)
 
 func _skills_panel() -> void:
-	menu.add_child(_label("ศูนย์พัฒนาทักษะ · แต้มสกิล %d · ทอง %d" % [GameState.skill_points, GameState.gold], 19))
+	menu.add_child(_label(tr("ศูนย์พัฒนาทักษะ · แต้มสกิล %d · ทอง %d") % [GameState.skill_points, GameState.gold], 19))
 	var job: Dictionary = GameState.job_definition()
-	var origin: String = str(job.get("name", "เริ่มต้น")) if not job.is_empty() else (GameState.selected_element if not GameState.selected_element.is_empty() else "Novice")
-	menu.add_child(_label("สายอาชีพ: %s\nสะสมแต้มเมื่อเลเวลเพิ่ม · ใช้ 1 แต้ม + เงินทองต่อการอัปหนึ่งครั้ง" % origin, 13))
+	var origin: String = tr(str(job.get("name", "เริ่มต้น"))) if not job.is_empty() else (GameState.selected_element if not GameState.selected_element.is_empty() else "Novice")
+	menu.add_child(_label(tr("สายอาชีพ: %s\nสะสมแต้มเมื่อเลเวลเพิ่ม · ใช้ 1 แต้ม + เงินทองต่อการอัปหนึ่งครั้ง") % origin, 13))
 	menu.add_child(_label("ช่องสกิลใช้งาน 3 ช่อง · เลือกสกิลกดใช้จากรายการด้านล่าง", 15))
 	for slot in range(3):
 		var source: int = GameState.skill_source(slot)
 		var equipped: Array = GameState.skill_catalog()
-		var shown: String = str(equipped[source].get("name", "สกิล")) if source >= 0 and source < equipped.size() else "ว่าง"
-		menu.add_child(_label("ช่อง %d : %s" % [slot + 1, shown], 14))
+		var shown: String = tr(str(equipped[source].get("name", "สกิล"))) if source >= 0 and source < equipped.size() else "ว่าง"
+		menu.add_child(_label(tr("ช่อง %d : %s") % [slot + 1, shown], 14))
 	menu.add_child(_label("สกิลทั้งหมด · ระดับสูงสุด 10", 15))
 	var catalog: Array = GameState.skill_catalog()
 	for i in range(catalog.size()):
@@ -2391,9 +2391,9 @@ func _skills_panel() -> void:
 		var passive: bool = role.begins_with("passive_")
 		var lvl: int = GameState.skill_level(source)
 		var cost: int = GameState.skill_gold_cost(source)
-		menu.add_child(_label("%02d  %s  •  Lv.%d/%d\n%s  | พลังงาน %d  | คูลดาวน์ %.1f วิ" % [i + 1, str(skill.get("name", "Skill")), lvl, GameState.SKILL_MAX_LEVEL, "ติดตัว (เพิ่มสถานะอัตโนมัติ)" if passive else "กดใช้", int(skill.get("cost", 0)), float(skill.get("cooldown", 0))], 13))
+		menu.add_child(_label(tr("%02d  %s  •  Lv.%d/%d\n%s  | พลังงาน %d  | คูลดาวน์ %.1f วิ") % [i + 1, tr(str(skill.get("name", "Skill"))), lvl, GameState.SKILL_MAX_LEVEL, "ติดตัว (เพิ่มสถานะอัตโนมัติ)" if passive else "กดใช้", int(skill.get("cost", 0)), float(skill.get("cooldown", 0))], 13))
 		if cost > 0:
-			var upgrade_button := _button("＋ อัปเลเวล · 1 แต้ม + %d ทอง" % cost, func():
+			var upgrade_button := _button(tr("＋ อัปเลเวล · 1 แต้ม + %d ทอง") % cost, func():
 				if network.active or network.connecting:
 					_tell("โหมดออนไลน์ต้องอัปเกรดผ่านเซิร์ฟเวอร์")
 					return
@@ -2411,7 +2411,7 @@ func _skills_panel() -> void:
 		if not passive:
 			for slot in range(3):
 				var target_slot: int = slot
-				var equip_button := _button("ใส่ช่อง %d" % (slot + 1), func():
+				var equip_button := _button(tr("ใส่ช่อง %d") % (slot + 1), func():
 					if GameState.set_skill_slot(target_slot, source):
 						_save()
 						_close_panel()
@@ -2510,7 +2510,7 @@ func _set_ui_scale(value: float) -> void:
 	_layout()
 	world._layout_touch_ui()
 	_save()
-	_tell("ปรับขนาด UI เป็น %d%%" % int(GameState.settings.ui_scale * 100.0))
+	_tell(tr("ปรับขนาด UI เป็น %d%%") % int(GameState.settings.ui_scale * 100.0))
 
 func _set_shadows(enabled: bool) -> void:
 	for child in world.get_children():
@@ -2558,7 +2558,7 @@ func _gm_choice_row(title: String, options: Array, current: String, kind: String
 func _gm_update_summary() -> void:
 	if is_instance_valid(gm_summary):
 		var job: Dictionary = GameState.job_definition()
-		gm_summary.text = "%s · %s · %s · Class %d" % ["ชาย" if GameState.gender == "Male" else "หญิง",str(job.get("name","Novice")),GameState.faction if not GameState.faction.is_empty() else "ไม่มีฝ่าย",GameState.class_rank]
+		gm_summary.text = "%s · %s · %s · Class %d" % [tr("ชาย" if GameState.gender == "Male" else "หญิง"),tr(str(job.get("name","Novice"))),GameState.faction if not GameState.faction.is_empty() else "ไม่มีฝ่าย",GameState.class_rank]
 
 func _gm_select(kind: String, value: String, persist := true) -> bool:
 	if not _can_use_gm() or network.active or network.connecting: return false

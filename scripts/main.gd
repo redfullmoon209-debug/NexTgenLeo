@@ -31,6 +31,7 @@ var dash_time := 0.0
 var fly_enabled := false
 var mouse_look_button := 0
 var mouse_joystick := false
+var held_keys: Dictionary = {}
 
 func _ready() -> void:
 	_make_world()
@@ -268,6 +269,7 @@ func _handle_touch(event: InputEventScreenTouch) -> void:
 		return
 	if _camera_blocked() or not _world_pointer_allowed(event.position):
 		return
+	mouse_look_button = 0
 	if _joystick_hit(event.position):
 		if joystick_finger == -1 and not mouse_joystick:
 			joystick_finger = event.index
@@ -303,7 +305,7 @@ func _handle_touch_drag(event: InputEventScreenDrag) -> void:
 
 func _key_down(key: Key) -> bool:
 	# Physical keys work with Thai keyboard layouts as well as English.
-	return Input.is_physical_key_pressed(key) or Input.is_key_pressed(key)
+	return held_keys.has(key) or Input.is_physical_key_pressed(key) or Input.is_key_pressed(key)
 
 func _keyboard_movement() -> Vector2:
 	var focused := get_viewport().gui_get_focus_owner()
@@ -373,6 +375,14 @@ func _physics_process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not is_instance_valid(joystick_base):
 		return
+	if event is InputEventKey:
+		var code: Key = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+		if code in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_SHIFT, KEY_SPACE]:
+			if event.pressed:
+				held_keys[code] = true
+			else:
+				held_keys.erase(code)
+		return
 	if event is InputEventScreenTouch:
 		_handle_touch(event)
 		return
@@ -405,6 +415,8 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseMotion:
+		if joystick_finger != -1 or not touches.is_empty():
+			return
 		if _camera_blocked():
 			_cancel_pointer_input()
 			return
@@ -422,4 +434,5 @@ func _input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		held_keys.clear()
 		_cancel_pointer_input()

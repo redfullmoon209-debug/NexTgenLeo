@@ -47,8 +47,11 @@ var skill_loadout := [0, 1, 2]
 var job_skill_loadout := [0, 1, 2]
 var skill_points := 0
 var skill_levels: Dictionary = {}
+const LAB_PATH := "user://skill_lab_v1.json"
+var lab_overrides: Dictionary = {}
 
 func _ready() -> void:
+	_load_lab()
 	if not load_game():
 		add_item("potion", 5)
 		add_item("sword")
@@ -545,10 +548,62 @@ func job_definition(id: String = selected_job) -> Dictionary:
 
 # Each class owns its own skills; the 3 hotbar slots reference this catalog.
 # Profession catalogs have 10 active + 4 passive skills (14 total).
+func lab_skill(job: String, mode: int, source: int, include_override := true) -> Dictionary:
+	var catalog: Array = balance.profession_skills.get("%s:%d" % [job,mode],[])
+	if source < 0 or source >= catalog.size(): return {}
+	var skill: Dictionary = catalog[source].duplicate(true)
+	if include_override:
+		var patch: Dictionary = lab_overrides.get("%s:%d:%d" % [job,mode,source],{})
+		skill.merge(patch,true)
+	return skill
+
+func set_lab_skill(job: String, mode: int, source: int, patch: Dictionary) -> bool:
+	var original := lab_skill(job,mode,source,false)
+	if original.is_empty() or float(original.get("power",0)) <= 0 or source >= 10: return false
+	var sanitized := {
+		"range":clampf(float(patch.get("range",original.range)),0.5,20.0),
+		"radius":clampf(float(patch.get("radius",original.radius)),0.5,10.0) if mode == 1 else 0.0,
+		"shape":str(patch.get("shape","circle")) if str(patch.get("shape","circle")) in ["circle","cone","line"] and mode == 1 else "circle",
+		"center":"self" if patch.get("center","target") == "self" and mode == 1 else "target",
+		"angle":clampf(float(patch.get("angle",90)),15.0,180.0),
+		"power":clampf(float(patch.get("power",original.power)),0.1,10.0),
+		"cooldown":clampf(float(patch.get("cooldown",original.cooldown)),0.1,60.0),
+		"hits":clampi(int(patch.get("hits",1)),1,10)}
+	lab_overrides["%s:%d:%d" % [job,mode,source]] = sanitized
+	return true
+
+func save_lab() -> bool:
+	var file := FileAccess.open(LAB_PATH,FileAccess.WRITE)
+	if file == null: return false
+	file.store_string(JSON.stringify(lab_overrides))
+	file.close()
+	return true
+
+func _load_lab() -> void:
+	if not FileAccess.file_exists(LAB_PATH): return
+	var loaded: Variant = JSON.parse_string(FileAccess.get_file_as_string(LAB_PATH))
+	if not loaded is Dictionary: return
+	for key in loaded:
+		var parts := str(key).split(":")
+		if parts.size() == 3 and loaded[key] is Dictionary:
+			set_lab_skill(parts[0],int(parts[1]),int(parts[2]),loaded[key])
+
+func lab_export() -> String:
+	var catalogs: Dictionary = balance.profession_skills.duplicate(true)
+	for job in ["Red","Blue","Purple"]:
+		for mode in [1,2]:
+			var key := "%s:%d" % [job,mode]
+			for source in range(catalogs[key].size()):
+				catalogs[key][source] = lab_skill(job,mode,source)
+	return JSON.stringify({"profession_skills":catalogs}, "\t")
+
 func skill_catalog() -> Array:
 	var catalog_key := "%s:%d" % [selected_job, weapon_type()]
 	if balance.profession_skills.has(catalog_key):
-		return balance.profession_skills[catalog_key]
+		var result: Array = []
+		for source in range(balance.profession_skills[catalog_key].size()):
+			result.append(lab_skill(selected_job,weapon_type(),source))
+		return result
 	if class_rank >= 3 and not selected_element.is_empty() and balance.element_skills.has(selected_element):
 		return balance.element_skills[selected_element]
 	return balance.skills.slice(1, 4)

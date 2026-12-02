@@ -47,6 +47,15 @@ async function selectCharacter(page,gender,job,touch=false) {
   await press('gender_buttons',gender);
   await press('job_buttons',job);
   await page.waitForFunction(([g,j])=>window.leoCharacterSelect.gender===g&&window.leoCharacterSelect.job===j,[gender,job],{timeout:10000});
+  if(!touch) {
+    await press('lab');
+    await page.waitForFunction(()=>window.leoSkillLab?.skill,null,{timeout:15000});
+    const lab=await page.evaluate(()=>window.leoSkillLab);
+    if(lab.job!==job || lab.skill.range!==3) throw Error('Skill Lab wrong selected profession or range');
+    await page.screenshot({path:'build/leo-skill-lab.png'});
+    const v=page.viewportSize();
+    await page.mouse.click(lab.back[0]*v.width/lab.viewport[0],lab.back[1]*v.height/lab.viewport[1]);
+  }
   await press('enter');
   await page.waitForFunction(([g,j])=>window.leoDiagnostics?.gender===g&&window.leoDiagnostics?.job===j,[gender,job],{timeout:60000});
 }

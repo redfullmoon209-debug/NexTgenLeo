@@ -140,6 +140,15 @@ func run() -> void:
 	state.selected_job = ""
 	state.selected_element = ""
 	state.equipped.clear()
+	var geometry = load("res://scripts/skill_geometry.gd")
+	check(geometry.contains({"radius":2,"range":7,"shape":"circle"},Vector2.ZERO,Vector2(5,0),Vector2(5,1),false), "AoE circle hits nearby dummy")
+	check(not geometry.contains({"radius":0,"range":7},Vector2.ZERO,Vector2(5,0),Vector2(5,1),false), "single target cannot hit neighbors")
+	check(geometry.contains({"radius":1,"range":7,"shape":"line"},Vector2.ZERO,Vector2(5,0),Vector2(6,0.5),false), "line geometry")
+	check(not geometry.contains({"radius":1,"range":7,"shape":"cone","angle":60},Vector2.ZERO,Vector2(5,0),Vector2(0,5),false), "cone excludes side")
+	check(state.set_lab_skill("Blue",1,0,{"range":9,"radius":3,"power":2,"cooldown":4,"hits":2}), "lab saves one skill definition")
+	check(state.lab_skill("Blue",1,0).range == 9 and state.lab_skill("Blue",2,0).range == 7, "lab changes isolated by weapon type")
+	check(state.set_lab_skill("Blue",2,0,{"radius":9}) and state.lab_skill("Blue",2,0).radius == 0, "single target rule protected")
+	state.lab_overrides.clear()
 	# Exercise actual scene and UI, combat, teleport, equipment and death branches.
 	state.class_rank = 0
 	state.level = 1

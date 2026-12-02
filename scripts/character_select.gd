@@ -18,6 +18,8 @@ var selected_detail: Label
 var dragging := false
 var touch_id := -1
 var entering := false
+var lab_button: Button
+var lab: Control
 var colors := {"Red":Color("d95757"),"Blue":Color("4a8df4"),"Purple":Color("ad77ed")}
 
 func _ready() -> void:
@@ -75,6 +77,8 @@ func _ready() -> void:
 	hint = _label("ลากตัวละครเพื่อหมุนดู 360°",14)
 	enter_button = _button("เข้าเกม",Color("c9ae72"))
 	enter_button.pressed.connect(_enter)
+	lab_button = _button("Skill Lab",Color("6ca5c8"))
+	lab_button.pressed.connect(_open_lab)
 	resized.connect(_layout)
 	_refresh()
 	_layout()
@@ -149,8 +153,10 @@ func _layout() -> void:
 	selected_detail.size = Vector2(w,25)
 	hint.position = Vector2(0,h-92)
 	hint.size = Vector2(w,24)
-	enter_button.position = Vector2(w*0.23,h-62)
-	enter_button.size = Vector2(w*0.54,48)
+	enter_button.position = Vector2(w*0.08,h-62)
+	enter_button.size = Vector2(w*0.40,48)
+	lab_button.position = Vector2(w*0.52,h-62)
+	lab_button.size = Vector2(w*0.40,48)
 	_publish()
 
 func _choose_gender(id: String) -> void:
@@ -237,6 +243,26 @@ func _preview_input(event: InputEvent) -> void:
 		model.rotate_y(event.relative.x * 0.012)
 	_publish()
 
+func _open_lab() -> void:
+	if is_instance_valid(lab): return
+	for child in get_children():
+		if child is Control: child.hide()
+	lab = load("res://scripts/skill_lab.gd").new()
+	lab.job = chosen_job
+	lab.closed.connect(_close_lab)
+	add_child(lab)
+
+func _close_lab() -> void:
+	if is_instance_valid(lab):
+		remove_child(lab)
+		lab.queue_free()
+		lab = null
+	for child in get_children():
+		if child is Control: child.show()
+	lab_button.set_pressed_no_signal(false)
+	_refresh()
+	_layout()
+
 func _enter() -> void:
 	if entering: return
 	if not GameState.choose_test_character(chosen_gender,chosen_job):
@@ -254,7 +280,7 @@ func _center(control: Control) -> Array:
 
 func _publish() -> void:
 	if not OS.has_feature("web") or not is_instance_valid(enter_button): return
-	var data := {"gender":chosen_gender,"job":chosen_job,"enter":_center(enter_button),"gender_buttons":{},"job_buttons":{},"viewport":[size.x,size.y],"rotation":model.rotation.y if is_instance_valid(model) else 0.0,"preview":_center(preview)}
+	var data := {"gender":chosen_gender,"job":chosen_job,"enter":_center(enter_button),"lab":_center(lab_button),"gender_buttons":{},"job_buttons":{},"viewport":[size.x,size.y],"rotation":model.rotation.y if is_instance_valid(model) else 0.0,"preview":_center(preview)}
 	for id in gender_buttons: data.gender_buttons[id] = _center(gender_buttons[id])
 	for id in job_buttons: data.job_buttons[id] = _center(job_buttons[id])
 	JavaScriptBridge.eval("window.leoCharacterSelect="+JSON.stringify(data),true)

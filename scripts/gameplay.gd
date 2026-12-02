@@ -1,6 +1,7 @@
 extends Node
 ## Playable offline systems; procedural art is explicitly temporary.
 const ContentRegistry = preload("res://scripts/content_registry.gd")
+const SkillGeometry = preload("res://scripts/skill_geometry.gd")
 const MainNavLayout = preload("res://scripts/main_nav_layout.gd")
 var last_touch_action := -1000
 var world: Node3D
@@ -1171,11 +1172,15 @@ func _attack(index: int) -> void:
 	var damage := maxi(1, int(GameState.attack_power() * float(skill.power) * (float(GameState.balance.critical_multiplier) if critical else 1.0)) - int(mob.level) * 2)
 	if skill_role == "shred":
 		damage = maxi(1, damage + int(mob.level) * 2) # Prototype armor penetration
-	var hit_indices: Array[int] = [target]
-	if float(skill.radius) > 0:
-		for i in range(mobs.size()):
-			if i != target and int(mobs[i].hp) > 0 and mobs[i].node.position.distance_to(mob.node.position) <= float(skill.radius):
-				hit_indices.append(i)
+	var hit_indices: Array[int] = []
+	var origin := Vector2(world.player.position.x,world.player.position.z)
+	var aim := Vector2(mob.node.position.x,mob.node.position.z)
+	for i in range(mobs.size()):
+		if int(mobs[i].hp) <= 0: continue
+		var point := Vector2(mobs[i].node.position.x,mobs[i].node.position.z)
+		if SkillGeometry.contains(skill,origin,aim,point,i == target):
+			hit_indices.append(i)
+	damage *= int(skill.get("hits",1))
 	for i in hit_indices:
 		mobs[i].hp = maxi(0, int(mobs[i].hp) - damage)
 		var text := _tag(mobs[i].node, str(damage) + ("!" if critical else ""), 2.6, Color("ffe59b"))
@@ -2438,6 +2443,9 @@ func _online_tick(delta: float) -> void:
 func _online_attack(index: int) -> void:
 	if target < 0 or not network.have_snapshot: return
 	var skill: Dictionary = GameState.skill_definition(index)
+	if index > 0 and not GameState.selected_job.is_empty():
+		# Lab edits are local only. Online authority uses the published catalog.
+		skill = GameState.lab_skill(GameState.selected_job,GameState.weapon_type(),index-1,false)
 	var reach: float = skill.range
 	var job: Dictionary = GameState.job_definition()
 	if index == 0 and not job.is_empty():reach = float(job.range)

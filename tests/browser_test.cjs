@@ -235,13 +235,13 @@ async function closeBag(page) {
     await page.waitForTimeout(350);
     movementStart = await diagnostics(page);
     await page.keyboard.down('Shift');
-    await page.keyboard.down('d');
+    await page.keyboard.down('a');
     try {
       await page.waitForFunction(p=>Math.hypot(window.leoDiagnostics.position[0]-p[0],window.leoDiagnostics.position[2]-p[2])>0.6,movementStart.position,{timeout:10000});
-    } finally { await page.keyboard.up('d'); await page.keyboard.up('Shift'); }
+    } finally { await page.keyboard.up('a'); await page.keyboard.up('Shift'); }
     await page.waitForTimeout(300);
     const clickStart = await diagnostics(page);
-    const ground = clickStart.ground_points.find(p=>!clickStart.visible_targets.some(t=>Math.hypot(t.point[0]-p[0],t.point[1]-p[1])<70));
+    const ground = [...clickStart.ground_points].sort((a,b)=>a[0]-b[0]).find(p=>!clickStart.visible_targets.some(t=>Math.hypot(t.point[0]-p[0],t.point[1]-p[1])<70));
     if(!ground) throw Error('No unobstructed ground point for PC click test');
     await clickGodot(page,ground);
     await page.waitForFunction(p=>Math.hypot(window.leoDiagnostics.position[0]-p[0],window.leoDiagnostics.position[2]-p[2])>0.3,clickStart.position,{timeout:10000});
@@ -254,11 +254,6 @@ async function closeBag(page) {
     await page.mouse.up({button:'right'});
     await page.waitForFunction(y=>Math.abs(window.leoDiagnostics.yaw-y)>0.1,yawStart,{timeout:10000});
     if((await diagnostics(page)).click_moving) throw Error('Right mouse camera drag triggered walking');
-    await page.keyboard.press('Tab');
-    await page.waitForFunction(()=>window.leoDiagnostics.target>=0,null,{timeout:10000});
-    await page.keyboard.press('f');
-    await page.waitForFunction(()=>window.leoDiagnostics.attacking,null,{timeout:10000});
-    await page.keyboard.press('Escape');
     await page.mouse.move(700,400);
     await page.mouse.wheel(0,-300);
     await page.waitForFunction(z=>window.leoDiagnostics.camera_zoom < z,initialCamera,{timeout:15000});
@@ -278,6 +273,12 @@ async function closeBag(page) {
     if(d.silver.slots!==100 || d.silver.equipment!==14 || d.silver.extension)
       throw Error('Resized desktop inventory lost controls');
     await closeBag(page);
+    // Combat can leave the safe zone; run it last so normal monster damage cannot invalidate unrelated UI checks.
+    await page.keyboard.press('Tab');
+    await page.waitForFunction(()=>window.leoDiagnostics.target>=0,null,{timeout:10000});
+    await page.keyboard.press('f');
+    await page.waitForFunction(()=>window.leoDiagnostics.attacking,null,{timeout:10000});
+    await page.keyboard.press('Escape');
     await context.close();
     // Landscape touch.
     const mobile=await browser.newContext({viewport:{width:1280,height:720},isMobile:true,hasTouch:true});

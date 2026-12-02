@@ -475,7 +475,11 @@
     "เวลารอใช้ซ้ำ: %.1f วินาที": "Cooldown: %.1f s",
     "1 - โจมตีหมู่": "1 - AoE",
     "2 - โจมตีเดี่ยว": "2 - Single Target",
-    "ตาราง: 1 ม. - เป้าหมาย: %.1f ม.": "Grid: 1 m - Target: %.1f m"
+    "ตาราง: 1 ม. - เป้าหมาย: %.1f ม.": "Grid: 1 m - Target: %.1f m",
+    "ชุดสกิล AoE เท่านั้น": "AoE skill set only",
+    "ชุดสกิล Single Target เท่านั้น": "Single Target skill set only",
+    "AoE - โจมตีหมู่": "AoE - Area Attack",
+    "Single Target - โจมตีเดี่ยว": "Single Target"
   },
   "th": {
     "Skill Lab": "ห้องทดสอบสกิล",

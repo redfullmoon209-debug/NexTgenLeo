@@ -26,6 +26,9 @@ var details: Label
 var skill_tiles: Dictionary = {}
 var class_tiles: Dictionary = {}
 var type_tiles: Dictionary = {}
+var catalog_heading: Label
+var tile_grids: Array[GridContainer] = []
+var publish_timer := 0.0
 var tint := {"Red":Color("d95757"),"Blue":Color("4a8df4"),"Purple":Color("ad77ed")}
 func _ready() -> void:
 	read_only = not (OS.has_feature("editor") and "--skill-lab" in OS.get_cmdline_user_args())
@@ -84,6 +87,7 @@ func _ready() -> void:
 	scroll = ScrollContainer.new()
 	scroll.custom_minimum_size.x = 280
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	if read_only: scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	layout.add_child(scroll)
 	controls = VBoxContainer.new()
 	controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -126,20 +130,22 @@ func _ready() -> void:
 	_layout()
 	_load_fields()
 func _build_skill_tiles() -> void:
-	controls.add_theme_constant_override("separation",6)
+	controls.add_theme_constant_override("separation",3)
 	_label("สายอาชีพ")
 	var class_row := GridContainer.new()
 	class_row.columns = 3
 	controls.add_child(class_row)
 	for id in ["Red","Blue","Purple"]:
-		var tile := _tile(class_row, _select_class.bind(id), 38)
+		var tile := _tile(class_row, _select_class.bind(id), 32)
 		class_tiles[id] = tile
 	_label("ชนิดอาวุธ")
 	var type_row := GridContainer.new()
 	type_row.columns = 2
 	controls.add_child(type_row)
 	for value in [1,2]:
-		type_tiles[value] = _tile(type_row,_select_type.bind(value),38)
+		type_tiles[value] = _tile(type_row,_select_type.bind(value),32)
+	catalog_heading = _label("")
+	catalog_heading.add_theme_font_size_override("font_size",15)
 	for group in range(3):
 		var heading := _label(["สกิลโจมตี","สกิลเสริมพลัง","สกิลติดตัว"][group])
 		heading.add_theme_color_override("font_color",Color("bdcde2"))
@@ -147,12 +153,13 @@ func _build_skill_tiles() -> void:
 		var grid := GridContainer.new()
 		grid.columns = 2
 		grid.add_theme_constant_override("h_separation",6)
-		grid.add_theme_constant_override("v_separation",6)
+		grid.add_theme_constant_override("v_separation",3)
 		controls.add_child(grid)
+		tile_grids.append(grid)
 		var starts := [0,7,10]
 		var ends := [7,10,14]
 		for i in range(starts[group],ends[group]):
-			skill_tiles[i] = _tile(grid,_select_skill.bind(i),42)
+			skill_tiles[i] = _tile(grid,_select_skill.bind(i),32)
 	_label("หน้านี้ใช้ดูข้อมูลเท่านั้น ไม่สามารถแก้ไขค่าสกิลได้")
 	details = Label.new()
 	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -196,6 +203,7 @@ func _tile_style(button: Button, selected: bool, color: Color) -> void:
 		button.add_theme_stylebox_override(state,style)
 
 func _refresh_tiles() -> void:
+	catalog_heading.text = tr("ชุดสกิล AoE เท่านั้น" if mode == 1 else "ชุดสกิล Single Target เท่านั้น")
 	for id in class_tiles:
 		var definition := GameState.job_definition(id)
 		var button: Button = class_tiles[id]
@@ -204,7 +212,7 @@ func _refresh_tiles() -> void:
 		_tile_style(button,job == id,tint[id])
 	for value in type_tiles:
 		var button: Button = type_tiles[value]
-		button.text = tr("1 - โจมตีหมู่" if value==1 else "2 - โจมตีเดี่ยว")
+		button.text = tr("AoE - โจมตีหมู่" if value==1 else "Single Target - โจมตีเดี่ยว")
 		_tile_style(button,mode==value,tint[job])
 	for i in skill_tiles:
 		var skill := GameState.lab_skill(job,mode,i,false)
@@ -248,6 +256,8 @@ func _slider(key: String, caption: String, low: float, high: float, step: float)
 	s.value_changed.connect(func(_v): _change())
 func _layout() -> void:
 	layout.vertical = size.y > size.x
+	for grid in tile_grids:
+		grid.columns = 2 if layout.vertical else (3 if size.y < 820 else 2)
 	scroll.custom_minimum_size = Vector2(0,0) if layout.vertical else Vector2(clampf(size.x*0.36,270,460),0)
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL if layout.vertical else Control.SIZE_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -301,7 +311,12 @@ func _cast() -> void:
 		status.text = tr("โดน %d เป้าหมาย · %d ฮิต × %.0f ดาเมจ (จำลอง)") % [count,int(canvas.skill.get("hits",1)),100*float(canvas.skill.power)]
 	_publish()
 func _process(delta: float) -> void:
-	if read_only: return
+	if read_only:
+		publish_timer += delta
+		if publish_timer >= 0.2:
+			publish_timer = 0.0
+			_publish()
+		return
 	cooldown_left = maxf(0,cooldown_left-delta)
 	cast_button.disabled = cooldown_left>0
 	cast_button.text = tr("รอ %.1f วินาที") % cooldown_left if cooldown_left>0 else "ทดสอบสกิล"
@@ -367,12 +382,14 @@ func _publish() -> void:
 	if not OS.has_feature("web"): return
 	var b := back_button.get_global_rect().get_center()
 	var points: Dictionary = {}
+	var catalog: Array = []
 	for i in skill_tiles:
+		catalog.append(GameState.lab_skill(job,mode,i,false))
 		var pos: Vector2 = skill_tiles[i].get_global_rect().get_center()
 		points[str(i)] = [pos.x,pos.y]
 	var type_points: Dictionary = {}
 	for i in type_tiles:
 		var pos: Vector2 = type_tiles[i].get_global_rect().get_center()
 		type_points[str(i)] = [pos.x,pos.y]
-	JavaScriptBridge.eval("window.leoSkillLab="+JSON.stringify({"job":job,"mode":mode,"source":source,"skill":GameState.lab_skill(job,mode,source,not read_only),"read_only":read_only,"skill_count":skill_tiles.size() if read_only else skill_select.item_count,"editor_controls":sliders.size(),"skill_buttons":points,"type_buttons":type_points,"back":[b.x,b.y],"viewport":[size.x,size.y]}),true)
+	JavaScriptBridge.eval("window.leoSkillLab="+JSON.stringify({"job":job,"mode":mode,"source":source,"skill":GameState.lab_skill(job,mode,source,not read_only),"read_only":read_only,"skill_count":skill_tiles.size() if read_only else skill_select.item_count,"editor_controls":sliders.size(),"skill_buttons":points,"type_buttons":type_points,"catalog_key":"%s:%d" % [job,mode],"catalog":catalog,"scroll_rect":[scroll.get_global_rect().position.x,scroll.get_global_rect().position.y,scroll.size.x,scroll.size.y],"back":[b.x,b.y],"viewport":[size.x,size.y]}),true)
 

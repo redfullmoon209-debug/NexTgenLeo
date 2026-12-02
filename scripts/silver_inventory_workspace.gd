@@ -33,6 +33,7 @@ const EQUIPMENT_KEYS := [
 	{"name":"มือขวา","warrior":"weapon","fashion":"fashion_weapon"},
 	{"name":"มือซ้าย","warrior":"weapon_left","fashion":"fashion_weapon_left"}
 ]
+var nextgen_view: Control
 var game: Node
 var main_frame: PanelContainer
 var extension_frame: PanelContainer
@@ -447,6 +448,19 @@ func _refresh_character_preview() -> void:
 
 
 func open_workspace() -> void:
+	visible = true
+	if not is_instance_valid(nextgen_view):
+		nextgen_view = load("res://scripts/nextgen_workspace.gd").new()
+		nextgen_view.owner_workspace = self
+		add_child(nextgen_view)
+	main_frame.hide()
+	extension_frame.hide()
+	nextgen_view.show()
+	nextgen_view.rebuild()
+	move_to_front()
+	return
+
+func _open_legacy_workspace() -> void:
 	visible = true
 	avatar_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	_set_extension("")

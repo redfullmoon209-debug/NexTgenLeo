@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "progression": {
+    "beginner_until": 10,
+    "class_unlock_level": 10,
+    "launch_level_cap": 100,
+    "planned_level_cap": 400,
+    "require_unequip": true,
+    "manual_stat_allocation": false
+  },
+  "classes": [
+    {
+      "id": "Striker",
+      "paths": {
+        "AOE": "greatsword",
+        "Single": "dual_swords"
+      }
+    },
+    {
+      "id": "Catalyst",
+      "paths": {
+        "AOE": "bottle_lighter",
+        "Single": "dual_chemical_bottles"
+      },
+      "single_weapon_provisional": true
+    },
+    {
+      "id": "Ranger",
+      "paths": {
+        "AOE": "two_handed_gun",
+        "Single": "dual_guns"
+      }
+    },
+    {
+      "id": "Specialist",
+      "paths": {
+        "AOE": "energy_hammer",
+        "Single": "mechanical_gauntlets"
+      },
+      "support": true
+    }
+  ],
+  "branches": {
+    "ids": [
+      "DMG",
+      "DEF"
+    ],
+    "mixed_allocation": true
+  },
+  "sp": {
+    "pve_only": true
+  },
+  "pp": {
+    "pvp_multiplier": 1,
+    "pve_weakness_multiplier": 0.2,
+    "defense_pvp_only": true
+  },
+  "slots": {
+    "attack_total": 7,
+    "attack_free": 3,
+    "buffs_separate": true
+  },
+  "ui": {
+    "reference": [
+      960,
+      540
+    ],
+    "window": [
+      5,
+      73.5,
+      710,
+      393
+    ],
+    "languages": [
+      "th",
+      "en",
+      "zh"
+    ],
+    "opacity": 0.8,
+    "inventory": {
+      "total": 400,
+      "free": 200
+    },
+    "skill_split": [
+      40,
+      60
+    ],
+    "skill_vertical_split": [
+      80,
+      20
+    ]
+  },
+  "implementation_status": "design_contract_only; runtime migration and testing pending"
+}

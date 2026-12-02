@@ -78,7 +78,7 @@ func _ready() -> void:
 	hint = _label("ลากตัวละครเพื่อหมุนดู 360°",14)
 	enter_button = _button("เข้าเกม",Color("c9ae72"))
 	enter_button.pressed.connect(_enter)
-	lab_button = _button("ห้องทดสอบสกิล",Color("6ca5c8"))
+	lab_button = _button("ดูสกิลอาชีพ",Color("6ca5c8"))
 	lab_button.pressed.connect(_open_lab)
 	resized.connect(_layout)
 	LocaleUI.changed.connect(_refresh_language)

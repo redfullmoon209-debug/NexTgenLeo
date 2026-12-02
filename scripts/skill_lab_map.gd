@@ -1,6 +1,7 @@
 extends Control
 const Geometry = preload("res://scripts/skill_geometry.gd")
 var skill: Dictionary = {}
+var read_only := false
 var origin := Vector2(-6,0)
 var target := Vector2(0,0)
 var dummies: Array[Vector2] = []
@@ -10,7 +11,7 @@ var tint := Color("d95757")
 var scale_m := 10.0
 signal target_changed
 func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_filter = Control.MOUSE_FILTER_IGNORE if read_only else Control.MOUSE_FILTER_STOP
 	reset_dummies()
 	resized.connect(queue_redraw)
 func reset_dummies(single := false) -> void:
@@ -63,10 +64,12 @@ func _draw() -> void:
 		var pos := _screen(dummies[i])
 		draw_circle(pos,7,Color("d95b63") if hit and hp[i]>0 else Color("667a8b"))
 		if i == selected: draw_arc(pos,11,0,TAU,32,Color.WHITE,2,true)
-		draw_rect(Rect2(pos+Vector2(-12,-17),Vector2(24,4)),Color("263747"))
-		draw_rect(Rect2(pos+Vector2(-12,-17),Vector2(24*float(hp[i])/1000.0,4)),Color("59c28b"))
+		if not read_only:
+			draw_rect(Rect2(pos+Vector2(-12,-17),Vector2(24,4)),Color("263747"))
+			draw_rect(Rect2(pos+Vector2(-12,-17),Vector2(24*float(hp[i])/1000.0,4)),Color("59c28b"))
 	draw_string(LocaleUI.font,Vector2(10,20),tr("ตาราง: 1 ม. · เป้าหมาย: %.1f ม.") % origin.distance_to(target),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color.WHITE)
 func _gui_input(event: InputEvent) -> void:
+	if read_only: return
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
 		_pick(event.position)
 	elif event is InputEventScreenTouch and event.pressed:
@@ -85,6 +88,7 @@ func _pick(point: Vector2) -> void:
 	target_changed.emit()
 	queue_redraw()
 func cast() -> int:
+	if read_only: return -1
 	if origin.distance_to(target) > float(skill.range): return -1
 	var count := 0
 	for i in range(dummies.size()):

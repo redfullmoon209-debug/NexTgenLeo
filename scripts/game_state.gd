@@ -552,12 +552,13 @@ func lab_skill(job: String, mode: int, source: int, include_override := true) ->
 	var catalog: Array = balance.profession_skills.get("%s:%d" % [job,mode],[])
 	if source < 0 or source >= catalog.size(): return {}
 	var skill: Dictionary = catalog[source].duplicate(true)
-	if include_override:
+	if include_override and not OS.has_feature("web"):
 		var patch: Dictionary = lab_overrides.get("%s:%d:%d" % [job,mode,source],{})
 		skill.merge(patch,true)
 	return skill
 
 func set_lab_skill(job: String, mode: int, source: int, patch: Dictionary) -> bool:
+	if OS.has_feature("web"): return false
 	var original := lab_skill(job,mode,source,false)
 	if original.is_empty() or float(original.get("power",0)) <= 0 or source >= 10: return false
 	var sanitized := {
@@ -573,6 +574,7 @@ func set_lab_skill(job: String, mode: int, source: int, patch: Dictionary) -> bo
 	return true
 
 func save_lab() -> bool:
+	if OS.has_feature("web"): return false
 	var file := FileAccess.open(LAB_PATH,FileAccess.WRITE)
 	if file == null: return false
 	file.store_string(JSON.stringify(lab_overrides))
@@ -580,6 +582,7 @@ func save_lab() -> bool:
 	return true
 
 func _load_lab() -> void:
+	if OS.has_feature("web"): return
 	if not FileAccess.file_exists(LAB_PATH): return
 	var loaded: Variant = JSON.parse_string(FileAccess.get_file_as_string(LAB_PATH))
 	if not loaded is Dictionary: return

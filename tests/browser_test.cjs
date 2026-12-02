@@ -60,7 +60,7 @@ async function selectCharacter(page,gender,job,touch=false) {
     await press('lab');
     await page.waitForFunction(()=>window.leoSkillLab?.skill,null,{timeout:15000});
     const lab=await page.evaluate(()=>window.leoSkillLab);
-    if(lab.job!==job || lab.skill.range!==3) throw Error('Skill Lab wrong selected profession or range');
+    if(lab.job!==job || lab.skill.range!==3 || !lab.read_only || lab.skill_count!==14 || lab.editor_controls!==0) throw Error('Public skill guide is not read-only or missing catalog');
     await page.screenshot({path:'build/leo-skill-lab.png'});
     const v=page.viewportSize();
     await page.mouse.click(lab.back[0]*v.width/lab.viewport[0],lab.back[1]*v.height/lab.viewport[1]);

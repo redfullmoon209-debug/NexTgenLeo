@@ -225,6 +225,20 @@ async function closeBag(page) {
       throw Error('Extension overlaps the main panel');
     await page.screenshot({path:'build/leo-inventory-extension-desktop.png'});
     await closeBag(page);
+    // Test actual Web keyboard movement, not just menu shortcuts.
+    await page.locator('canvas').focus();
+    let start = await diagnostics(page);
+    await page.keyboard.down('w');
+    try {
+      await page.waitForFunction(p=>Math.hypot(window.leoDiagnostics.position[0]-p[0],window.leoDiagnostics.position[2]-p[2])>0.4,start.position,{timeout:10000});
+    } finally { await page.keyboard.up('w'); }
+    await page.waitForTimeout(350);
+    start = await diagnostics(page);
+    await page.keyboard.down('Shift');
+    await page.keyboard.down('d');
+    try {
+      await page.waitForFunction(p=>Math.hypot(window.leoDiagnostics.position[0]-p[0],window.leoDiagnostics.position[2]-p[2])>0.6,start.position,{timeout:10000});
+    } finally { await page.keyboard.up('d'); await page.keyboard.up('Shift'); }
     await page.mouse.move(700,400);
     await page.mouse.wheel(0,-300);
     await page.waitForFunction(z=>window.leoDiagnostics.camera_zoom < z,initialCamera,{timeout:15000});
@@ -257,6 +271,23 @@ async function closeBag(page) {
       throw Error('Landscape mobile Bag failed');
     await touchPage.screenshot({path:'build/leo-mobile.png'});
     await closeBag(touchPage);
+    // Drive a real Chromium touch gesture. The stick is anchored to the
+    // bottom left of the landscape safe viewport (1280 x 720).
+    const cdp = await mobile.newCDPSession(touchPage);
+    const beforeTouch = await diagnostics(touchPage);
+    const x = 78 * beforeTouch.screen_size[0] / beforeTouch.viewport_size[0];
+    const y = (beforeTouch.viewport_size[1]-98) * beforeTouch.screen_size[1] / beforeTouch.viewport_size[1];
+    const pt = (a,b,id=0) => ({x:a,y:b,id});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[pt(x,y)]});
+    try {
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[pt(x+45,y-30)]});
+      await touchPage.waitForFunction(b=>Math.hypot(...window.leoDiagnostics.joystick)>0.1 && Math.hypot(window.leoDiagnostics.position[0]-b.position[0],window.leoDiagnostics.position[2]-b.position[2])>0.2,beforeTouch,{timeout:10000});
+      const moved = await diagnostics(touchPage);
+      if(Math.abs(moved.yaw-beforeTouch.yaw)>0.01 || Math.abs(moved.camera_zoom-beforeTouch.camera_zoom)>0.01)
+        throw Error('Joystick movement rotated or zoomed the camera: '+JSON.stringify({before:beforeTouch.yaw,after:moved.yaw}));
+    } finally { await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}); }
+    await touchPage.waitForFunction(()=>Math.hypot(...window.leoDiagnostics.joystick)<0.01,null,{timeout:10000});
+    await cdp.detach();
     await mobile.close();
     // Portrait 430x932.
     const portrait=await browser.newContext({viewport:{width:430,height:932},isMobile:true,hasTouch:true});

@@ -33,6 +33,23 @@ async function clickGodot(page, point) {
   await page.mouse.click(point[0] * d.screen_size[0] / d.viewport_size[0],
                          point[1] * d.screen_size[1] / d.viewport_size[1]);
 }
+async function selectCharacter(page,gender,job,touch=false) {
+  await page.waitForFunction(()=>window.leoCharacterSelect?.enter,null,{timeout:60000});
+  if(await page.evaluate(()=>!!window.leoDiagnostics)) throw Error('World started before character confirmation');
+  async function press(key, id) {
+    const d=await page.evaluate(()=>window.leoCharacterSelect);
+    const point=id ? d[key][id] : d[key];
+    const v=page.viewportSize();
+    const x=point[0]*v.width/d.viewport[0],y=point[1]*v.height/d.viewport[1];
+    if(touch) await page.touchscreen.tap(x,y);
+    else await page.mouse.click(x,y);
+  }
+  await press('gender_buttons',gender);
+  await press('job_buttons',job);
+  await page.waitForFunction(([g,j])=>window.leoCharacterSelect.gender===g&&window.leoCharacterSelect.job===j,[gender,job],{timeout:10000});
+  await press('enter');
+  await page.waitForFunction(([g,j])=>window.leoDiagnostics?.gender===g&&window.leoDiagnostics?.job===j,[gender,job],{timeout:60000});
+}
 async function openBag(page) {
   await page.keyboard.press('b');
   await page.waitForFunction(() => window.leoDiagnostics?.silver?.open === true, null, {timeout:15000});
@@ -54,7 +71,7 @@ async function closeBag(page) {
     page.on('pageerror', error => errors.push('Desktop: ' + error.message));
     page.on('console', m => {if (m.type() === 'error' && /SCRIPT ERROR|Parse Error/i.test(m.text())) errors.push(m.text());});
     await page.goto(URL);
-    await page.waitForFunction(()=>window.leoDiagnostics, null, {timeout:60000});
+    await selectCharacter(page,'Male','Red');
     const start = await diagnostics(page);
     if (!start.hud_status_rect || !start.hud_quest_rect || !start.gm_button_visible)
       throw Error('Existing gameplay HUD or offline GM control missing');
@@ -285,7 +302,7 @@ async function closeBag(page) {
     const touchPage=await mobile.newPage();currentPage=touchPage;
     touchPage.on('pageerror',e=>errors.push('Landscape touch: '+e.message));
     await touchPage.goto(URL);
-    await touchPage.waitForFunction(()=>window.leoDiagnostics,null,{timeout:60000});
+    await selectCharacter(touchPage,'Male','Blue',true);
     await openBag(touchPage);
     d=await diagnostics(touchPage);
     if(!d.silver.open || d.silver.slots!==100 || d.silver.equipment!==14)
@@ -315,6 +332,7 @@ async function closeBag(page) {
     const portraitPage=await portrait.newPage();currentPage=portraitPage;
     portraitPage.on('pageerror',e=>errors.push('Portrait: '+e.message));
     await portraitPage.goto(URL);
+    await selectCharacter(portraitPage,'Female','Purple',true);
     await portraitPage.waitForFunction(()=>window.leoDiagnostics?.orientation==='portrait',null,{timeout:60000});
     // Portrait GridContainer icons and editable Thai Label overlays remain touch-sized.
     await portraitPage.waitForFunction(()=>window.leoMainRichNav?.native_grid && window.leoMainRichNav.buttons.Bag[2] > 0,null,{timeout:15000});

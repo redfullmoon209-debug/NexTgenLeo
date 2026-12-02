@@ -129,6 +129,17 @@ func run() -> void:
 	for i in range(5): state.record_kill()
 	state.interact_quest()
 	check(state.quest_state == "complete", "accept kill turn-in quest")
+	# Character selection bypasses the old class gate only through its test entry.
+	state.class_rank = 0
+	var old_class: int = state.class_rank
+	check(state.choose_test_character("Female","Purple"), "test selection chooses gender and profession before Class 5")
+	check(state.class_rank == old_class and state.attack_range() == 12 and state.skill_catalog().size() == 14, "entry keeps level progression and enables profession skills")
+	var before_repeat: int = state.inventory.size()
+	check(state.choose_test_character("Female","Purple") and state.inventory.size() == before_repeat, "repeat entry does not duplicate equipment")
+	check(state.choose_test_character("Male","Red") and state.attack_range() == 3, "test entry can switch to another profession")
+	state.selected_job = ""
+	state.selected_element = ""
+	state.equipped.clear()
 	# Exercise actual scene and UI, combat, teleport, equipment and death branches.
 	state.class_rank = 0
 	state.level = 1

@@ -131,6 +131,48 @@ func select_job(job: String) -> bool:
 	progression_changed.emit()
 	return true
 
+# Offline development entry point. The future in-world NPC can call the same
+# transaction after validating its own progression rules.
+func choose_test_character(new_gender: String, job: String) -> bool:
+	var definition := job_definition(job)
+	if new_gender not in ["Male","Female"] or definition.is_empty(): return false
+	var main: Dictionary = equipped.get("weapon", {})
+	var item: Dictionary = balance.items.get(main.get("id", ""), {})
+	if selected_job != job or item.get("profession", "") != job:
+		var to_return: Array[String] = []
+		for slot in ["weapon","weapon_left"]:
+			if equipped.has(slot):
+				var entry: Dictionary = equipped[slot]
+				if not entry.get("selection_starter", false) or int(entry.get("enhancement",0)) > 0:
+					to_return.append(slot)
+		var starter_index := -1
+		for i in range(inventory.size()):
+			if inventory[i].id == definition.weapon:
+				starter_index = i
+				break
+		if inventory.size() + to_return.size() - (1 if starter_index >= 0 else 0) > 200:
+			return false
+		var starter := {"id":definition.weapon,"count":1,"enhancement":0,"selection_starter":true}
+		if starter_index >= 0:
+			starter = inventory[starter_index].duplicate(true)
+			inventory.remove_at(starter_index)
+		for slot in to_return:
+			inventory.append(equipped[slot])
+		equipped.erase("weapon")
+		equipped.erase("weapon_left")
+		equipped.weapon = starter
+	if selected_job != job:
+		job_skill_loadout = [0,1,2]
+	gender = new_gender
+	selected_job = job
+	selected_element = ""
+	selected_path = ""
+	_recalculate_stats(false)
+	inventory_changed.emit()
+	appearance_changed.emit()
+	progression_changed.emit()
+	return true
+
 func select_faction(value: String) -> bool:
 	if class_rank < 7 or value not in ["Light", "Dark"]:
 		return false
@@ -505,7 +547,7 @@ func job_definition(id: String = selected_job) -> Dictionary:
 # Profession catalogs have 10 active + 4 passive skills (14 total).
 func skill_catalog() -> Array:
 	var catalog_key := "%s:%d" % [selected_job, weapon_type()]
-	if class_rank >= 5 and balance.profession_skills.has(catalog_key):
+	if balance.profession_skills.has(catalog_key):
 		return balance.profession_skills[catalog_key]
 	if class_rank >= 3 and not selected_element.is_empty() and balance.element_skills.has(selected_element):
 		return balance.element_skills[selected_element]
@@ -514,14 +556,14 @@ func skill_catalog() -> Array:
 func skill_source(slot: int) -> int:
 	if slot < 0 or slot >= 3:
 		return -1
-	if class_rank >= 5 and not selected_job.is_empty():
+	if not selected_job.is_empty():
 		return int(job_skill_loadout[slot])
 	if class_rank >= 3 and not selected_element.is_empty():
 		return int(skill_loadout[slot])
 	return slot
 
 func skill_key(source: int) -> String:
-	if class_rank >= 5 and not selected_job.is_empty():
+	if not selected_job.is_empty():
 		return "job:%s:%d" % [selected_job, source]
 	if class_rank >= 3 and not selected_element.is_empty():
 		return "element:%s:%d" % [selected_element, source]
@@ -560,7 +602,7 @@ func upgrade_skill(source: int) -> bool:
 	return true
 
 func passive_bonus(stat: String) -> float:
-	if selected_job.is_empty() or class_rank < 5:
+	if selected_job.is_empty():
 		return 0.0
 	var catalog := skill_catalog()
 	var bonus := 0.0
@@ -575,14 +617,14 @@ func can_equip_skill(slot: int, source: int) -> bool:
 		return false
 	if str(catalog[source].get("role", "")).begins_with("passive_"):
 		return false
-	if class_rank >= 5:
-		return not selected_job.is_empty()
+	if not selected_job.is_empty():
+		return true
 	return class_rank >= 3 and not selected_element.is_empty()
 
 func set_skill_slot(slot: int, source: int) -> bool:
 	if not can_equip_skill(slot, source):
 		return false
-	var slots: Array = job_skill_loadout if class_rank >= 5 else skill_loadout
+	var slots: Array = job_skill_loadout if not selected_job.is_empty() else skill_loadout
 	var other: int = slots.find(source)
 	if other >= 0 and other != slot:
 		slots[other] = slots[slot] # Swap instead of creating duplicate hotbar skills.

@@ -4,8 +4,8 @@ config_version=5
 
 [application]
 config/name="NexTgenLeo"
-config/version="0.2.1-mouse"
-run/main_scene="res://scenes/main.tscn"
+config/version="0.3.0-character-select"
+run/main_scene="res://scenes/character_select.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 
 [display]

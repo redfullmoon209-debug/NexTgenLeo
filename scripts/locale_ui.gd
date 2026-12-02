@@ -20,7 +20,11 @@ func _ready() -> void:
 	for code in ["th","en"]:
 		var translation := Translation.new()
 		translation.locale = code
-		var entries: Dictionary = dictionaries.get(code,{})
+		var entries: Dictionary = dictionaries.get(code,{}).duplicate(true)
+		# Explicit identity translations prevent fallback to the opposite language.
+		var other: Dictionary = dictionaries.get("en" if code == "th" else "th",{})
+		for key in other:
+			if not entries.has(key): entries[key] = key
 		for key in entries:
 			translation.add_message(str(key),str(entries[key]))
 		TranslationServer.add_translation(translation)

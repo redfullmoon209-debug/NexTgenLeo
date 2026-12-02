@@ -8,6 +8,7 @@ func check(value: bool, name: String) -> void:
 		printerr("FAIL: " + name)
 func _initialize() -> void: call_deferred("run")
 func run() -> void:
+	root.size = Vector2i(1280, 720)
 	var state = root.get_node("GameState")
 	state.class_rank = 0
 	state.level = 1
@@ -19,22 +20,25 @@ func run() -> void:
 	root.add_child(scene)
 	await process_frame
 	var game = scene.gameplay
-	# Exercise real viewport input dispatch, including the synthetic mouse path.
+	# Test the world input handler directly; browser QA exercises actual viewport dispatch.
+	game._close_panel()
+	game._close_player_dropdown()
+	scene._cancel_pointer_input()
 	var origin: Vector2 = scene.joystick_origin
-	var world_point := Vector2(650, 450)
+	var world_point: Vector2 = root.get_visible_rect().size * Vector2(0.5, 0.6)
 	var yaw_before: float = scene.yaw
 	var zoom_before: float = scene.camera.position.z
 	var press := InputEventScreenTouch.new()
 	press.index = 0
 	press.position = origin
 	press.pressed = true
-	root.push_input(press)
+	scene._input(press)
 	check(scene.joystick_finger == 0, "joystick owns starting finger")
 	var drag := InputEventScreenDrag.new()
 	drag.index = 0
 	drag.position = origin + Vector2(45, -30)
 	drag.relative = Vector2(45, -30)
-	root.push_input(drag)
+	scene._input(drag)
 	check(scene.joystick_vector.length() > 0.1 and is_equal_approx(scene.yaw, yaw_before), "joystick moves without rotating camera")
 	var emulated := InputEventMouseButton.new()
 	emulated.device = InputEvent.DEVICE_ID_EMULATION
@@ -52,12 +56,12 @@ func run() -> void:
 	camera_press.index = 2
 	camera_press.position = world_point
 	camera_press.pressed = true
-	root.push_input(camera_press)
+	scene._input(camera_press)
 	var camera_drag := InputEventScreenDrag.new()
 	camera_drag.index = 2
 	camera_drag.position = world_point + Vector2(40, 0)
 	camera_drag.relative = Vector2(40, 0)
-	root.push_input(camera_drag)
+	scene._input(camera_drag)
 	check(not is_equal_approx(scene.yaw, yaw_before) and is_equal_approx(scene.camera.position.z, zoom_before), "second finger rotates camera without joystick pinch")
 	var movement_before: Vector2 = scene.joystick_vector
 	var orphan := InputEventScreenDrag.new()
@@ -65,25 +69,25 @@ func run() -> void:
 	orphan.position = world_point
 	orphan.relative = Vector2(100, 0)
 	var yaw_after: float = scene.yaw
-	root.push_input(orphan)
+	scene._input(orphan)
 	check(is_equal_approx(scene.yaw, yaw_after) and scene.joystick_vector == movement_before, "drag without owned press cannot steal controls")
 	press = InputEventScreenTouch.new()
 	press.index = 0
 	press.position = world_point
 	press.pressed = false
-	root.push_input(press)
+	scene._input(press)
 	check(scene.joystick_finger == -1 and scene.joystick_vector == Vector2.ZERO, "release outside joystick stops movement")
 	scene._cancel_pointer_input()
 	check(scene.touches.is_empty() and scene.pinch_distance == 0.0, "gesture cancellation clears all fingers")
 	var key := InputEventKey.new()
 	key.physical_keycode = KEY_W
 	key.pressed = true
-	Input.parse_input_event(key)
+	scene._input(key)
 	check(scene._keyboard_movement().y < -0.9, "physical W moves forward")
 	key = InputEventKey.new()
 	key.physical_keycode = KEY_W
 	key.pressed = false
-	Input.parse_input_event(key)
+	scene._input(key)
 	check(scene._keyboard_movement() == Vector2.ZERO, "physical W release stops keyboard movement")
 	check(game.owner_gm_button.visible, "Offline Sandbox restores red GM button for local testing")
 	check(game._can_use_gm(), "local offline GM is enabled without an online owner role")

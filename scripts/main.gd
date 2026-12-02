@@ -32,6 +32,11 @@ var fly_enabled := false
 var mouse_look_button := 0
 var mouse_joystick := false
 var held_keys: Dictionary = {}
+var click_destination := Vector3.INF
+var mouse_click_start := Vector2.INF
+var mouse_click_double := false
+var last_mob_click := -1
+var last_mob_click_time := -1000
 
 func _ready() -> void:
 	_make_world()
@@ -237,6 +242,8 @@ func _camera_blocked() -> bool:
 func _cancel_pointer_input() -> void:
 	mouse_look_button = 0
 	mouse_joystick = false
+	mouse_click_start = Vector2.INF
+	mouse_click_double = false
 	joystick_finger = -1
 	look_finger = -1
 	joystick_vector = Vector2.ZERO
@@ -303,6 +310,68 @@ func _handle_touch_drag(event: InputEventScreenDrag) -> void:
 		look_previous = event.position
 	get_viewport().set_input_as_handled()
 
+# Ray-pick the visible monster body before the flat prototype ground.
+# Monster nodes have no physics collider in the existing RPG scene.
+func _pick_monster(origin: Vector3, ray: Vector3, max_distance: float) -> int:
+	var picked := -1
+	var nearest := max_distance
+	for i in range(gameplay.mobs.size()):
+		var mob: Dictionary = gameplay.mobs[i]
+		var node: Node3D = mob.node
+		if int(mob.hp) <= 0 or not is_instance_valid(node) or not node.is_visible_in_tree():
+			continue
+		var size_factor := 1.0 if mob.kind == "Normal" else (1.4 if mob.kind == "Elite" else 2.0)
+		var center: Vector3 = node.global_position + Vector3.UP * 0.6 * size_factor
+		var offset := center - origin
+		var along := offset.dot(ray)
+		var radius := 0.7 * size_factor
+		var discriminant := radius * radius - (offset.length_squared() - along * along)
+		if discriminant < 0.0 or along < 0.0:
+			continue
+		var hit := maxf(0.0, along - sqrt(discriminant))
+		if hit < nearest:
+			nearest = hit
+			picked = i
+	return picked
+
+func _world_click(point: Vector2, double_click: bool) -> void:
+	if _camera_blocked() or not _world_pointer_allowed(point) or GameState.hp <= 0:
+		return
+	var origin := camera.project_ray_origin(point)
+	var ray := camera.project_ray_normal(point)
+	var ground_hit: Variant = Plane(Vector3.UP, 0.0).intersects_ray(origin, ray)
+	var distance := 100.0
+	if ground_hit != null:
+		distance = origin.distance_to(ground_hit)
+	var picked := _pick_monster(origin, ray, distance)
+	if picked >= 0:
+		var now := Time.get_ticks_msec()
+		var same_target: bool = gameplay.target == picked and last_mob_click == picked
+		var repeated: bool = same_target and (double_click or now - last_mob_click_time <= 450)
+		last_mob_click = picked
+		last_mob_click_time = now
+		click_destination = Vector3.INF
+		auto_destination = Vector3.INF
+		gameplay.npc_navigation = false
+		gameplay.auto_hunt = false
+		gameplay.auto_attack = false
+		gameplay.target = picked
+		if repeated:
+			gameplay.pending_skill = 0
+			gameplay.auto_attack = true
+		return
+	last_mob_click = -1
+	if ground_hit == null:
+		return
+	var destination: Vector3 = ground_hit
+	if absf(destination.x) > 38.0 or absf(destination.z) > 38.0:
+		return
+	gameplay.npc_navigation = false
+	gameplay.auto_attack = false
+	gameplay.auto_hunt = false
+	auto_destination = Vector3.INF
+	click_destination = destination
+
 func _key_down(key: Key) -> bool:
 	# Physical keys work with Thai keyboard layouts as well as English.
 	return held_keys.has(key) or Input.is_physical_key_pressed(key) or Input.is_key_pressed(key)
@@ -334,17 +403,28 @@ func _physics_process(delta: float) -> void:
 	var right := Vector3(cos(yaw), 0, -sin(yaw))
 	var direction := (right * movement.x + forward * -movement.y).normalized()
 	if movement.length() > 0.05:
+		click_destination = Vector3.INF
 		auto_destination = Vector3.INF
 		# Cancel automation even when a pointer event was consumed before gameplay._input.
 		if is_instance_valid(gameplay):
 			gameplay.npc_navigation = false
 			gameplay.auto_attack = false
 			gameplay.auto_hunt = false
+	if is_instance_valid(gameplay) and (gameplay.auto_attack or gameplay.auto_hunt or gameplay.npc_navigation or dash_time > 0.0):
+		click_destination = Vector3.INF
+	if click_destination != Vector3.INF:
+		var click_offset := click_destination - player.position
+		click_offset.y = 0.0
+		if click_offset.length() <= 0.18:
+			click_destination = Vector3.INF
+		else:
+			direction = click_offset.normalized()
 	if auto_destination != Vector3.INF:
 		var offset := auto_destination - player.position
 		offset.y = 0
 		direction = offset.normalized() if offset.length() > 1.8 else Vector3.ZERO
 	if GameState.hp <= 0:
+		click_destination = Vector3.INF
 		direction = Vector3.ZERO
 	dash_time = maxf(0, dash_time - delta)
 	var speed := RUN_SPEED if run_enabled or _key_down(KEY_SHIFT) else SPEED
@@ -377,6 +457,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey:
 		var code: Key = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+		if code == KEY_ESCAPE and event.pressed:
+			click_destination = Vector3.INF
 		if code in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_SHIFT, KEY_SPACE]:
 			if event.pressed:
 				held_keys[code] = true
@@ -402,6 +484,14 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 			if event.button_index == mouse_look_button:
 				mouse_look_button = 0
+			if event.button_index == MOUSE_BUTTON_LEFT and mouse_click_start != Vector2.INF:
+				var is_click := mouse_click_start.distance_to(event.position) <= 10.0
+				var was_double := mouse_click_double
+				mouse_click_start = Vector2.INF
+				mouse_click_double = false
+				if is_click:
+					_world_click(event.position, was_double)
+				get_viewport().set_input_as_handled()
 			return
 		if _camera_blocked() or not _world_pointer_allowed(event.position):
 			return
@@ -410,8 +500,12 @@ func _input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_LEFT and _joystick_hit(event.position):
 			mouse_joystick = true
 			_set_joystick(event.position)
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			mouse_click_start = Vector2.INF
+			mouse_look_button = MOUSE_BUTTON_RIGHT
 		else:
-			mouse_look_button = event.button_index
+			mouse_click_start = event.position
+			mouse_click_double = event.double_click
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseMotion:
@@ -420,6 +514,9 @@ func _input(event: InputEvent) -> void:
 		if _camera_blocked():
 			_cancel_pointer_input()
 			return
+		if mouse_click_start != Vector2.INF and mouse_click_start.distance_to(event.position) > 10.0:
+			mouse_click_start = Vector2.INF
+			mouse_click_double = false
 		if mouse_joystick:
 			_set_joystick(event.position)
 			get_viewport().set_input_as_handled()
@@ -435,4 +532,5 @@ func _input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		held_keys.clear()
+		click_destination = Vector3.INF
 		_cancel_pointer_input()

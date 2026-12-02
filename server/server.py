@@ -161,7 +161,7 @@ class Authority:
             self.movement_times[s['id']]=now
         elif op=='buy':
             item_id=m.get('item'); item=BALANCE['items'].get(item_id)
-            if not item or item.get('cash'):
+            if not item or item.get('cash') or item.get('retired'):
                 raise Rejected('Item unavailable for online test')
             count=self.integer(m.get('count',1),1,99)
             price=item['price']*count
@@ -248,7 +248,7 @@ class Authority:
             if s['class_rank']<=2:s['quest_state']='available';s['quest_kills']=0
             s['hp']=self.max_hp(s)
         elif op=='element':
-            if s['class_rank']<3 or m.get('value') not in BALANCE['elements']:raise Rejected('Element locked')
+            if s.get('selected_job') or s['class_rank']<3 or m.get('value') not in BALANCE['elements']:raise Rejected('Element locked')
             if s['selected_element'] and s['selected_element']!=m['value']:raise Rejected('Element already chosen')
             s['selected_element']=m['value']
         elif op=='job':

@@ -195,6 +195,7 @@ func buy(id: String, count: int = 1) -> bool:
 	if id not in balance.items or count < 1 or count > 99:
 		return false
 	var item: Dictionary = balance.items[id]
+	if item.get("retired",false): return false
 	var cost := int(item.price) * count
 	var is_cash := bool(item.get("cash", false))
 	if (cash if is_cash else gold) < cost or not add_item(id, count):

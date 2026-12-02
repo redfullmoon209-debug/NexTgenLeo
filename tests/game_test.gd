@@ -90,6 +90,13 @@ func run() -> void:
 	state.equipped.weapon = {"id":"chemical_orb_pair","count":1,"enhancement":0}
 	check(state.weapon_type() == 2 and state.skill_definition(1).radius == 0 and state.skill_definition(1).range == 7, "Blue type 2 single target")
 	state.equipped.weapon = saved_main
+	check(state.skill_definition(1).radius > 0, "type 1 skill restores AoE")
+	state.selected_job = "Purple"
+	state.equipped.weapon = {"id":"sniper","count":1,"enhancement":0}
+	check(state.attack_range() == 12.0 and state.weapon_type() == 2 and state.can_equip_weapon("scope"), "sniper is type 2 and accepts scope")
+	check(not state.can_equip_weapon("pistol_left"), "sniper rejects mismatched offhand")
+	state.selected_job = "Blue"
+	state.equipped.weapon = saved_main
 	check(state.set_skill_slot(0, 4), "class 5 can equip a profession active skill")
 	check(state.skill_definition(1).get("role") == "aoe", "profession hotbar loads chosen skill")
 	check(not state.set_skill_slot(0, 10), "passive skill cannot occupy active hotbar")

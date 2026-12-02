@@ -76,6 +76,35 @@ class AuthorityTests(unittest.TestCase):
         with self.assertRaises(Rejected):self.command('faction',value='Light')
         self.a.players[self.id]['class_rank']=7
         self.command('faction',value='Light')
+    def test_three_professions_and_weapon_modes(self):
+        from server import BALANCE
+        self.assertEqual({j['id']:j['range'] for j in BALANCE['professions']},{'Red':3,'Blue':7,'Purple':12})
+        s=self.a.players[self.id];s['class_rank']=5
+        self.command('job',value='Purple')
+        s=self.a.players[self.id]
+        self.assertEqual(s['equipped']['weapon']['id'],'grenade_launcher')
+        s['inventory'] += [dict(id=i,count=1,enhancement=0) for i in ('sniper','scope','greatsword')]
+        with self.assertRaises(Rejected):self.command('equip',slot=3)
+        s=self.a.players[self.id]
+        self.command('equip',slot=1)
+        self.command('equip',slot=1)
+        s=self.a.players[self.id]
+        self.assertEqual(s['equipped']['weapon']['id'],'sniper')
+        self.assertEqual(s['equipped']['weapon_left']['id'],'scope')
+        for m in self.a.mobs:m['hp']=1000
+        self.a.mobs[0].update(x=12.1,z=0)
+        with self.assertRaises(Rejected):self.command('attack',target=0,skill=0)
+        self.a.mobs[0].update(x=12,z=0)
+        self.a.mobs[1].update(x=12,z=1)
+        self.command('attack',target=0,skill=1)
+        self.assertEqual(self.a.mobs[1]['hp'],1000)
+        s=self.a.players[self.id]
+        i=next(i for i,v in enumerate(s['inventory']) if v['id']=='grenade_launcher')
+        self.command('equip',slot=i)
+        self.assertNotIn('weapon_left',self.a.players[self.id]['equipped'])
+        self.now+=20
+        self.command('attack',target=0,skill=1)
+        self.assertLess(self.a.mobs[1]['hp'],1000)
     def test_sale_equipment_and_item_validation(self):
         self.command('buy',item='hat')
         self.command('equip',slot=1)

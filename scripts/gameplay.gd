@@ -1145,7 +1145,7 @@ func _attack(index: int) -> void:
 	var job: Dictionary = GameState.job_definition()
 	if index == 0 and not job.is_empty():
 		reach = float(job.range)
-	var distance: float = world.player.position.distance_to(mob.node.position)
+	var distance: float = Vector2(world.player.position.x-mob.node.position.x,world.player.position.z-mob.node.position.z).length()
 	if distance > reach:
 		world.auto_destination = mob.node.position
 		return
@@ -2303,12 +2303,13 @@ func _shop(is_cash: bool) -> void:
 	menu.add_child(_label("Gold %d · Cash %d" % [GameState.gold, GameState.cash]))
 	for id in GameState.balance.items:
 		var item: Dictionary = GameState.balance.items[id]
+		if item.get("retired", false): continue
 		if bool(item.get("cash", false)) != is_cash:
 			continue
 		_button("%s  %s · %d %s" % [item.icon, item.name, int(item.price), "Cash" if is_cash else "Gold"], func(): _tell("Purchased " + str(item.name) if GameState.buy(id) else "Insufficient currency or bag space"), menu)
 
 func _status() -> void:
-	menu.add_child(_label("%s · %.2fm\nClass %d · Level %d · EXP %d / %d\nATK %d · DEF %d · CRIT 12%%\nPath: %s · Profession: %s\nElement: %s · Faction: %s" % [GameState.gender, GameState.height_meters(), GameState.class_rank, GameState.level, GameState.exp, GameState.exp_required(), GameState.attack_power(), GameState.defense(), GameState.selected_path, GameState.selected_job, GameState.selected_element, GameState.faction]))
+	menu.add_child(_label("%s · %.2fm\nClass %d · Level %d · EXP %d / %d\nATK %d · DEF %d · CRIT 12%%\nสาย: %s · ระยะ %s ม.\nชนิดอาวุธ: %s · ฝ่าย: %s" % [GameState.gender, GameState.height_meters(), GameState.class_rank, GameState.level, GameState.exp, GameState.exp_required(), GameState.attack_power(), GameState.defense(), str(GameState.job_definition().get("name","เริ่มต้น")), GameState.attack_range(), GameState.weapon_type(), GameState.faction]))
 	_button("Switch Male / Female", func(): GameState.gender = "Female" if GameState.gender == "Male" else "Male"; _build_avatar(); _close_panel(); _show_panel("Status"), menu)
 	for slot in GameState.equipped.keys():
 		_button("Unequip " + str(slot), func(): GameState.unequip(slot); _close_panel(); _show_panel("Status"), menu)
@@ -2343,7 +2344,7 @@ func _gm() -> void:
 	_gm_choice_row("เพศ",[{"id":"Male","name":"ชาย / Male"},{"id":"Female","name":"หญิง / Female"}],GameState.gender,"gender")
 	var jobs: Array = [{"id":"","name":"Novice / เริ่มต้น"}]
 	for job in GameState.balance.professions:
-		jobs.append({"id":job.id,"name":str(job.name)+" · "+str(job.element)})
+		jobs.append({"id":job.id,"name":"%s · %d m" % [job.name,job.range]})
 	_gm_choice_row("อาชีพ",jobs,GameState.selected_job,"job")
 	_gm_choice_row("ฝ่าย",[{"id":"","name":"ไม่มีฝ่าย"},{"id":"Light","name":"Light / แสง"},{"id":"Dark","name":"Dark / มืด"}],GameState.faction,"faction")
 	_gm_update_summary()
@@ -2359,7 +2360,8 @@ func _gm() -> void:
 	_button("Kill self", func(): GameState.hp = 0; _close_panel(), menu)
 	_button("Revive", func(): _revive(), menu)
 	_button("Add test items", func():
-		for id in GameState.balance.items: GameState.add_item(id)
+		for id in GameState.balance.items:
+			if not GameState.balance.items[id].get("retired",false): GameState.add_item(id)
 		_tell("Test items added"), menu)
 	_button("Toggle flight (hold Space to rise)", func(): world.fly_enabled = not world.fly_enabled; _close_panel(), menu)
 	_button("Reset hunt quest", func(): GameState.quest_state = "available"; GameState.quest_kills = 0, menu)
@@ -2439,7 +2441,7 @@ func _online_attack(index: int) -> void:
 	var reach: float = skill.range
 	var job: Dictionary = GameState.job_definition()
 	if index == 0 and not job.is_empty():reach = float(job.range)
-	if world.player.position.distance_to(mobs[target].node.position) > reach:
+	if Vector2(world.player.position.x-mobs[target].node.position.x,world.player.position.z-mobs[target].node.position.z).length() > reach:
 		world.auto_destination = mobs[target].node.position
 		return
 	world.auto_destination = Vector3.INF
@@ -2461,7 +2463,7 @@ func _online_panel(name: String) -> void:
 				_button("Sell one", func(): network.command("sell",{"slot":index,"count":1}), menu)
 		"Shop":
 			for id in GameState.balance.items:
-				if not GameState.balance.items[id].get("cash",false):
+				if not GameState.balance.items[id].get("cash",false) and not GameState.balance.items[id].get("retired",false):
 					_button("Buy " + str(GameState.balance.items[id].name), func(): network.command("buy",{"item":id,"count":1}), menu)
 		"Quest":
 			_button("AUTO TO NPC", func(): world.auto_destination = npc.position; _close_panel(), menu)

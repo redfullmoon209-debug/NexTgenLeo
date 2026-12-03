@@ -121,7 +121,7 @@ func select_job(job: String) -> bool:
 	var old_slots: Array = []
 	for slot in ["weapon","weapon_left"]:
 		if equipped.has(slot): old_slots.append(slot)
-	if inventory.size() + old_slots.size() > 200: return false
+	if inventory.size() + old_slots.size() > 400: return false
 	for slot in old_slots:
 		inventory.append(equipped[slot])
 		equipped.erase(slot)
@@ -153,7 +153,7 @@ func choose_test_character(new_gender: String, job: String) -> bool:
 			if inventory[i].id == definition.weapon:
 				starter_index = i
 				break
-		if inventory.size() + to_return.size() - (1 if starter_index >= 0 else 0) > 200:
+		if inventory.size() + to_return.size() - (1 if starter_index >= 0 else 0) > 400:
 			return false
 		var starter := {"id":definition.weapon,"count":1,"enhancement":0,"selection_starter":true}
 		if starter_index >= 0:
@@ -209,7 +209,7 @@ func add_item(id: String, count: int = 1) -> bool:
 	if id not in balance.items or count <= 0:
 		return false
 	var limit: int = balance.items[id].stack
-	var free := (200 - inventory.size()) * limit
+	var free := (400 - inventory.size()) * limit
 	for slot in inventory:
 		if slot.id == id:
 			free += limit - int(slot.count)
@@ -264,7 +264,7 @@ func sell(index: int, count: int) -> bool:
 # the player's inventory or currency, then removes items from highest index down.
 # This function is offline-only; authoritative multiplayer sales remain server-owned.
 func sell_many(selections: Dictionary) -> int:
-	if selections.is_empty() or selections.size() > 200:
+	if selections.is_empty() or selections.size() > 400:
 		return -1
 	var sales: Array[Dictionary] = []
 	var total := 0
@@ -315,7 +315,7 @@ func equip_pet_item(index: int) -> bool:
 	return true
 
 func unequip_pet_item(slot_id: String) -> bool:
-	if slot_id not in PET_ACCESSORY_SLOTS or not pet_equipped.has(slot_id) or inventory.size() >= 200:
+	if slot_id not in PET_ACCESSORY_SLOTS or not pet_equipped.has(slot_id) or inventory.size() >= 400:
 		return false
 	inventory.append(pet_equipped[slot_id])
 	pet_equipped.erase(slot_id)
@@ -358,7 +358,7 @@ func use_item(index: int) -> String:
 			if slot in ["weapon","weapon_left"] and not can_equip_weapon(saved.id):
 				return "อาวุธไม่ตรงสายหรือไม่เข้าคู่"
 			if slot == "weapon" and equipped.has("weapon_left") and not item.get("compatible", []).has(equipped.weapon_left.id):
-				if inventory.size() >= 200 and equipped.has("weapon"): return "Bag full"
+				if inventory.size() >= 400 and equipped.has("weapon"): return "Bag full"
 				inventory.append(equipped.weapon_left)
 				equipped.erase("weapon_left")
 			remove_item(index)
@@ -390,7 +390,7 @@ func use_item(index: int) -> String:
 	return "Used " + str(item.name)
 
 func unequip(slot: String) -> bool:
-	if slot not in equipped or inventory.size() >= 200:
+	if slot not in equipped or inventory.size() >= 400:
 		return false
 	if slot == "weapon" and equipped.has("weapon_left"):
 		if inventory.size() >= 199: return false
@@ -466,7 +466,7 @@ func load_game() -> bool:
 			set(key, data[key])
 	inventory.clear()
 	for item in data.get("inventory", []):
-		if item is Dictionary and item.get("id", "") in balance.items and inventory.size() < 200:
+		if item is Dictionary and item.get("id", "") in balance.items and inventory.size() < 400:
 			item.count = clampi(int(item.get("count", 1)), 1, int(balance.items[item.id].stack))
 			inventory.append(item)
 	# Legacy saves have no pet slots. Validate any new entries on load so a
@@ -514,7 +514,7 @@ func _migrate_profession() -> void:
 		if balance.items.get(replacement, {}).get("profession", "") != selected_job:
 			replacement = str(job_definition().weapon)
 		equipped.weapon.id = replacement
-	if equipped.has("weapon_left") and not balance.items.get(replacement, {}).get("compatible", []).has(equipped.weapon_left.id) and inventory.size() < 200:
+	if equipped.has("weapon_left") and not balance.items.get(replacement, {}).get("compatible", []).has(equipped.weapon_left.id) and inventory.size() < 400:
 		inventory.append(equipped.weapon_left)
 		equipped.erase("weapon_left")
 	for key in skill_levels.keys():

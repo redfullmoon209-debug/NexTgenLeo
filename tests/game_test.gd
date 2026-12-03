@@ -23,7 +23,7 @@ func run() -> void:
 	check(not state.add_item("herb") and state.inventory.size() == 400, "full inventory rejects transaction")
 	state.inventory.clear()
 	state.add_item("herb",98)
-	for i in range(199): state.add_item("sword")
+	for i in range(399): state.add_item("sword")
 	check(not state.add_item("herb",2) and state.inventory[0].count == 98, "failure never partially grants")
 	state.inventory.clear()
 	state.gold = 10

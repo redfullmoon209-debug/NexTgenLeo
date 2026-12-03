@@ -36,7 +36,7 @@ func panel(parent: Control, p: Vector2, sz: Vector2) -> Panel:
 	var n := Panel.new()
 	n.position=p
 	n.size=sz
-	n.add_theme_stylebox_override("panel",style(Color(0.10,0.11,0.12,0.8)))
+	n.add_theme_stylebox_override("panel",style(Color(0.91,0.86,0.75,0.8)))
 	n.set_meta("leo_fantasy_skin",true)
 	parent.add_child(n)
 	return n
@@ -60,6 +60,7 @@ func label(parent: Control, title: String, p: Vector2, sz: Vector2) -> Label:
 	l.position=p
 	l.size=sz
 	l.add_theme_font_size_override("font_size",12)
+	l.add_theme_color_override("font_color",Color("#222222"))
 	parent.add_child(l)
 	return l
 func refresh() -> void:
@@ -87,25 +88,26 @@ func item_grid(parent: Control,items: Array,pg: int,is_bank: bool) -> void:
 	for i in range(100):
 		var index := pg*100+i
 		var caption := ""
-		if pg>=2: caption="🔒"
+		var locked := is_bank and pg>=2
+		if locked: caption="🔒"
 		elif index<items.size():
 			var entry: Dictionary=items[index]
 			caption=str(GameState.balance.items.get(entry.id,{}).get("icon","◆"))
 		var b:=slot(parent,caption,Vector2(7+i%10*33,7+floori(i/10.0)*28),Vector2(29,25),func():
-			if pg<2:
+			if not locked:
 				if is_bank: stored=index
 				else: selected=index
 				refresh()
-		,pg>=2)
+		,locked)
 		if index<items.size(): b.tooltip_text=str(GameState.balance.items.get(items[index].id,{}).get("name",""))
-		if (stored if is_bank else selected)==index and pg<2: b.add_theme_stylebox_override("normal",style(Color("#e5b45b")))
+		if (stored if is_bank else selected)==index and not locked: b.add_theme_stylebox_override("normal",style(Color("#999999")))
 	for i in range(4):
-		button(parent,str(i+1) if i<2 else "🔒",Vector2(7+i*34,290),Vector2(30,22),func():
+		button(parent,str(i+1) if not is_bank or i<2 else "🔒",Vector2(7+i*34,290),Vector2(30,22),func():
 			if is_bank: bank_page=i
 			else: page=i
 			refresh()
 		)
-	label(parent,"%d/200"%items.size(),Vector2(250,290),Vector2(80,22))
+	label(parent,"%d/%d"%[items.size(),200 if is_bank else 400],Vector2(250,290),Vector2(80,22))
 func bag_view() -> void:
 	var left:=panel(body,Vector2(0,0),Vector2(343,345))
 	var right:=panel(body,Vector2(351,0),Vector2(345,345))
@@ -116,10 +118,8 @@ func bag_view() -> void:
 		var key: String=keys[i]
 		if fashion: key="fashion_"+key
 		gear_slot(left,key,Vector2(7 if i<5 else 305,35+i%5*33))
-	label(left,t("ตัวละคร 3D","3D Character","3D角色"),Vector2(110,100),Vector2(150,25))
-	for i in range(3): gear_slot(left,["buff_pet","loot_pet","mount"][i],Vector2(120+i*34,205))
+	for i in range(3): gear_slot(left,["buff_pet","mount","buff_other"][i],Vector2(120+i*34,205))
 	if not fashion:
-		for i in range(5): gear_slot(left,["ring","bracelet_left","accessory","bracelet_right","ring_right"][i],Vector2(86+i*34,240))
 		for i in range(5): gear_slot(left,"buff_"+str(i),Vector2(86+i*34,274))
 	button(left,t("ถอดอุปกรณ์ที่เลือก","Unequip selected","卸下装备"),Vector2(7,307),Vector2(327,19),func():
 		if offline() and GameState.unequip(gear): GameState.save_game(); refresh()
@@ -127,10 +127,10 @@ func bag_view() -> void:
 	label(left,"Cash: %d   Bonus Cash: —"%GameState.cash,Vector2(7,327),Vector2(320,17))
 	item_grid(right,GameState.inventory,page,false)
 	label(right,"Gold: %d G"%GameState.gold,Vector2(7,318),Vector2(160,22))
-	button(right,t("ใช้","Use","使用"),Vector2(180,316),Vector2(70,24),func():
+	button(right,t("สวมใส่","Equip","装备"),Vector2(180,316),Vector2(70,24),func():
 		if offline() and selected>=0 and selected<GameState.inventory.size(): GameState.use_item(selected); GameState.save_game(); refresh()
 	)
-	button(right,"↕",Vector2(300,316),Vector2(35,24),func():
+	button(right,t("จัดเรียง","Sort","整理"),Vector2(255,316),Vector2(80,24),func():
 		if offline(): GameState.inventory.sort_custom(func(a,b): return str(a.id)<str(b.id)); selected=-1; GameState.save_game(); refresh()
 	)
 func gear_slot(parent: Control,key: String,p: Vector2) -> void:
@@ -156,7 +156,7 @@ func storage_view() -> void:
 			bank_items().append(GameState.inventory.pop_at(selected)); selected=-1; GameState.inventory_changed.emit(); GameState.save_game(); refresh()
 	)
 	button(right,t("ถอนไอเทม","Withdraw","取出"),Vector2(7,332),Vector2(327,13),func():
-		if offline() and stored>=0 and stored<bank_items().size() and GameState.inventory.size()<200:
+		if offline() and stored>=0 and stored<bank_items().size() and GameState.inventory.size()<400:
 			GameState.inventory.append(bank_items().pop_at(stored)); stored=-1; GameState.inventory_changed.emit(); GameState.save_game(); refresh()
 	)
 func money_popup() -> void:

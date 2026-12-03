@@ -99,14 +99,18 @@ func item_grid(parent: Control,items: Array,pg: int,is_bank: bool) -> void:
 				else: selected=index
 				refresh()
 		,locked)
+		b.name = ("StorageSlot" if is_bank else "InventorySlot") + str(index)
+		b.disabled = locked
 		if index<items.size(): b.tooltip_text=str(GameState.balance.items.get(items[index].id,{}).get("name",""))
 		if (stored if is_bank else selected)==index and not locked: b.add_theme_stylebox_override("normal",style(Color("#999999")))
 	for i in range(4):
-		button(parent,str(i+1) if not is_bank or i<2 else "🔒",Vector2(7+i*34,290),Vector2(30,22),func():
+		var page_button := button(parent,str(i+1) if not is_bank or i<2 else "🔒",Vector2(7+i*34,290),Vector2(30,22),func():
 			if is_bank: bank_page=i
 			else: page=i
 			refresh()
-		)
+		,Color("#999999") if pg==i else Color("#e5d9be"))
+		page_button.name = ("StoragePage" if is_bank else "InventoryPage") + str(i+1)
+		page_button.disabled = is_bank and i>=2
 	label(parent,"%d/%d"%[items.size(),200 if is_bank else 400],Vector2(250,290),Vector2(80,22))
 func bag_view() -> void:
 	var left:=panel(body,Vector2(0,0),Vector2(343,345))
@@ -137,7 +141,7 @@ func gear_slot(parent: Control,key: String,p: Vector2) -> void:
 	var entry: Dictionary=GameState.equipped.get(key,{})
 	var b:=slot(parent,str(GameState.balance.items.get(entry.get("id",""),{}).get("icon","")),p,Vector2(30,30),func(): gear=key; refresh())
 	b.tooltip_text=key
-	if gear==key: b.add_theme_stylebox_override("normal",style(Color("#e5b45b")))
+	if gear==key: b.add_theme_stylebox_override("normal",style(Color("#999999")))
 func offline() -> bool:
 	return not owner_workspace.game.network.active and not owner_workspace.game.network.connecting
 func bank_items() -> Array:

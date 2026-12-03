@@ -19,8 +19,8 @@ func run() -> void:
 	check(state.add_item("herb", 199), "grant multiple stacks")
 	check(state.inventory.size() == 3 and state.inventory[0].count == 99, "99 stack cap")
 	state.inventory.clear()
-	for i in range(200): state.add_item("sword")
-	check(not state.add_item("herb") and state.inventory.size() == 200, "full inventory rejects transaction")
+	for i in range(400): state.add_item("sword")
+	check(not state.add_item("herb") and state.inventory.size() == 400, "full inventory rejects transaction")
 	state.inventory.clear()
 	state.add_item("herb",98)
 	for i in range(199): state.add_item("sword")
@@ -228,6 +228,12 @@ func run() -> void:
 	bag_right.get_child(101).pressed.emit()
 	await process_frame
 	check(view.page == 1, "second inventory page opens")
+	view.body.get_child(1).get_child(103).pressed.emit()
+	await process_frame
+	check(view.page == 3, "fourth inventory page opens")
+	view.body.get_child(1).get_child(99).pressed.emit()
+	await process_frame
+	check(view.selected == 399, "slot 400 is selectable")
 	view.frame.get_child(1).pressed.emit()
 	await process_frame
 	check(view.tab == 1 and view.body.get_child_count() == 2, "storage tab opens both panes")
